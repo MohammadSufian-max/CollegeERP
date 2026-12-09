@@ -7,9 +7,9 @@ import { User } from '../entities/User'
 import { Department } from '../entities/Department'
 import { Subject } from '../entities/Subject'
 import { FacultySubject } from '../entities/FacultySubject'
-import { Timetable } from '../entities/Timetable';
-import { Attendance } from '../entities/Attendance';
-import { Marks } from '../entities/Marks';
+import { Timetable } from '../entities/Timetable'
+import { Attendance } from '../entities/Attendance'
+import { Marks } from '../entities/Marks'
 import { Role } from '../entities/Role'
 import { Permission } from '../entities/Permission'
 import { RolePermission } from '../entities/RolePermission'
@@ -20,27 +20,29 @@ dotenv.config()
 export const AppDataSource = new DataSource({
   type: 'mysql',
   host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT) || 3306,
+  port: Number(process.env.DB_PORT) || 4000,
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
 
-entities: [
-  User,
-  Department,
-  Marks,
-  Subject,
-  FacultySubject,
-  Timetable,
-  Attendance,
+  ssl: {
+  minVersion: "TLSv1.2",
+},
 
-  // RBAC entities
-  Role,
-  Permission,
-  RolePermission,
-  UserRoleAssignment,
-],
+  entities: [
+    User,
+    Department,
+    Subject,
+    FacultySubject,
+    Timetable,
+    Attendance,
+    Marks,
+    Role,
+    Permission,
+    RolePermission,
+    UserRoleAssignment,
+  ],
 
-  synchronize: true,
+  synchronize: false,
   logging: false,
 })
