@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import DashboardSidebar from "@/components/layouts/DashboardSidebar";
+import DashboardHeader from "@/components/layouts/DashboardHeader";
+import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 import {
   ArrowLeft, ShieldCheck, KeyRound, Users, Plus, RefreshCw, Search,
   Trash2, AlertCircle, GraduationCap, LayoutDashboard,
@@ -44,7 +47,7 @@ type RBACUser = {
   }[];
 };
 
-const navItems = [
+const navItems: DashboardNavItem[] = [
   { label: "Overview", icon: LayoutDashboard, path: "/admin" },
   { label: "Students", icon: GraduationCap, path: "/admin/students" },
   { label: "Faculty", icon: UserRound, path: "/admin/faculty" },
@@ -76,6 +79,7 @@ export default function RBACManagementPage() {
   const [permissionDescription, setPermissionDescription] = useState("");
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
 const rolesQuery = useQuery<Role[]>({
   queryKey: ["rbac-roles"],
@@ -149,38 +153,22 @@ const usersQuery = useQuery<RBACUser[]>({
   return (
     <div className="min-h-screen bg-[#080E1B] text-slate-100">
       <div className="flex min-h-screen">
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-800 bg-[#0D1626] lg:flex">
-          <div className="flex h-20 items-center gap-3 border-b border-slate-800 px-6">
-            <div className="rounded-xl bg-cyan-400/10 p-2.5 text-cyan-300"><GraduationCap size={25} /></div>
-            <div><h1 className="font-bold tracking-wide">College ERP</h1><p className="text-xs text-slate-500">Administration</p></div>
-          </div>
-          <div className="px-4 pt-7">
-            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Main Menu</p>
-            <nav className="space-y-1">
-              {navItems.map(({ label, icon: Icon, path }) => (
-                <button key={label} onClick={() => navigate(path)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-slate-400 transition hover:bg-white/5 hover:text-white">
-                  <Icon size={18} />{label}
-                </button>
-              ))}
-              
-            </nav>
-          </div>
-          <div className="mt-auto border-t border-slate-800 p-4">
-            <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-rose-400 hover:bg-rose-400/10"><LogOut size={18} />Sign out</button>
-          </div>
-        </aside>
+<DashboardSidebar
+  portalLabel="Administration"
+  navigation={navItems}
+  mobileOpen={mobileOpen}
+  onCloseMobile={() => setMobileOpen(false)}
+  onLogout={logout}
+/>
 
-        <main className="min-w-0 flex-1">
-          <header className="sticky top-0 z-10 flex h-20 items-center justify-between border-b border-slate-800 bg-[#080E1B]/90 px-5 backdrop-blur-xl sm:px-8">
-            <div><p className="text-xs text-slate-500">Administration / Security</p><h2 className="text-sm font-semibold sm:text-base">Role-Based Access Control</h2></div>
-            <div className="flex items-center gap-3">
-              <button onClick={refresh} className={secondary}><RefreshCw size={15} />Refresh</button>
-              <div className="hidden items-center gap-2 border-l border-slate-800 pl-4 sm:flex">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 font-bold">{user?.fullName?.charAt(0) ?? "A"}</div>
-                <div><p className="max-w-36 truncate text-sm font-medium">{user?.fullName}</p><p className="text-xs text-slate-500">Super Admin</p></div>
-              </div>
-            </div>
-          </header>
+        <main className="min-w-0 flex-1 lg:ml-64">
+          <DashboardHeader
+  portalLabel="Administration"
+  pageTitle="Attendance Management"
+  userName={user?.fullName ?? "Administrator"}
+  roleLabel="Administrator"
+  onMenuClick={() => setMobileOpen(true)}
+/>
 
           <div className="mx-auto max-w-[1600px] space-y-6 p-5 sm:p-8">
             <section className="flex flex-wrap items-center justify-between gap-4">

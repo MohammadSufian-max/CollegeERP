@@ -1,4 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+
+import DashboardLayout from "@/components/layouts/DashboardLayout";
+import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 import {
   GraduationCap,
   Users,
@@ -6,47 +9,37 @@ import {
   BookOpen,
   ArrowUpRight,
   RefreshCw,
-  Search,
-  Bell,
-  ChevronDown,
+
   LayoutDashboard,
   ShieldCheck,
-  UserRound,
+  
   Layers3,
   CalendarDays,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Menu,
+  
   Activity,
 } from "lucide-react";
 
 import { getAdminDashboardData } from "./adminApi";
 import { useAuthStore } from "@/stores/authStore";
-import { useNavigate } from "react-router-dom";
 
-const navigation = [
-  { label: "Overview", icon: LayoutDashboard, path: "/admin", active: true },
-  { label: "Students", icon: GraduationCap, path: "/admin/students" },
-  { label: "Faculty", icon: UserRound, path: "/admin/faculty" },
-  { label: "Departments", icon: Building2, path: "/admin/departments" },
-  { label: "Subjects", icon: BookOpen, path: "/admin/subjects" },
-  { label: "Timetable", icon: CalendarDays, path: "/admin/timetable" },
-  { label: "Attendance", icon: ClipboardCheck, path: "/admin/attendance" },
-  { label: "Marks & Results", icon: FileText, path: "/admin/marks" },
-  {
-  label: "Access Control",
-  icon: ShieldCheck,
-  path: "/admin/access-control",
-},
+
+const navigation: DashboardNavItem[] = [
+  { label: "Overview", path: "/admin", icon: LayoutDashboard },
+  { label: "Students", path: "/admin/students", icon: Users },
+  { label: "Faculty", path: "/admin/faculty", icon: GraduationCap },
+  { label: "Departments", path: "/admin/departments", icon: Building2 },
+  { label: "Subjects", path: "/admin/subjects", icon: BookOpen },
+  { label: "Timetable", path: "/admin/timetable", icon: CalendarDays },
+  { label: "Attendance", path: "/admin/attendance", icon: ClipboardCheck },
+  { label: "Marks & Results", path: "/admin/marks", icon: FileText },
+  { label: "Access Control", path: "/admin/access-control", icon: ShieldCheck },
 ];
 
 export default function AdminDashboard() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-  const navigate = useNavigate();
-
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-dashboard"],
     queryFn: getAdminDashboardData,
@@ -90,127 +83,15 @@ export default function AdminDashboard() {
     amber: "bg-amber-400/10 text-amber-300 ring-amber-400/20",
   };
 
-  return (
-    <div className="min-h-screen bg-[#080E1B] text-slate-100">
-      <div className="flex min-h-screen">
-        {/* Sidebar */}
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-800 bg-[#0D1626] lg:flex">
-          <div className="flex h-20 items-center gap-3 border-b border-slate-800 px-6">
-            <div className="rounded-xl bg-cyan-400/10 p-2.5 text-cyan-300">
-              <GraduationCap size={25} />
-            </div>
-            <div>
-              <h1 className="font-bold tracking-wide">College ERP</h1>
-              <p className="text-xs text-slate-500">Administration</p>
-            </div>
-          </div>
-
-          <div className="px-4 pt-7">
-            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-              Main Menu
-            </p>
-
-            <nav className="space-y-1">
-              {navigation.map(({ label, icon: Icon, active, path }) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => navigate(path)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${
-                    active
-                      ? "border border-cyan-400/10 bg-cyan-400/10 font-medium text-cyan-300"
-                      : "text-slate-500 hover:bg-white/5"
-                  }`}
-                >
-                  <Icon size={18} />
-                  {label}
-                  {active && (
-                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan-300" />
-                  )}
-                </button>
-              ))}
-            </nav>
-          </div>
-
-          <div className="mt-auto space-y-2 border-t border-slate-800 p-4">
-            <button
-              type="button"
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 hover:bg-white/5"
-            >
-              <Settings size={18} />
-              Settings
-            </button>
-
-            <button
-              type="button"
-              onClick={logout}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-rose-400 hover:bg-rose-400/10"
-            >
-              <LogOut size={18} />
-              Sign out
-            </button>
-          </div>
-        </aside>
-
-        {/* Main content */}
-        <main className="min-w-0 flex-1">
-          {/* Topbar */}
-          <header className="sticky top-0 z-10 flex h-20 items-center justify-between border-b border-slate-800 bg-[#080E1B]/90 px-5 backdrop-blur-xl sm:px-8">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                className="text-slate-400 lg:hidden"
-                aria-label="Menu"
-              >
-                <Menu size={22} />
-              </button>
-
-              <div>
-                <p className="text-xs text-slate-500">Administration</p>
-                <h2 className="text-sm font-semibold sm:text-base">
-                  Dashboard Overview
-                </h2>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 sm:gap-5">
-              <div className="hidden items-center gap-2 rounded-xl border border-slate-700 bg-[#101A2B] px-3 py-2 md:flex">
-                <Search size={16} className="text-slate-500" />
-                <input
-                  placeholder="Search..."
-                  className="w-36 bg-transparent text-sm outline-none placeholder:text-slate-500"
-                />
-              </div>
-
-              <button
-                type="button"
-                className="relative rounded-xl border border-slate-700 p-2.5 text-slate-400 hover:text-cyan-300"
-                aria-label="Notifications"
-              >
-                <Bell size={18} />
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-cyan-400" />
-              </button>
-
-              <div className="flex items-center gap-2 border-l border-slate-800 pl-3 sm:pl-5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-sm font-bold text-white">
-                  {user?.fullName?.charAt(0) ?? "A"}
-                </div>
-
-                <div className="hidden sm:block">
-                  <p className="max-w-32 truncate text-sm font-medium">
-                    {user?.fullName}
-                  </p>
-                  <p className="text-xs text-slate-500">Administrator</p>
-                </div>
-
-                <ChevronDown
-                  size={15}
-                  className="hidden text-slate-500 sm:block"
-                />
-              </div>
-            </div>
-          </header>
-
+ return (
+  <DashboardLayout
+    portalLabel="Administration"
+    pageTitle="Dashboard Overview"
+    userName={user?.fullName ?? "Administrator"}
+    roleLabel="Administrator"
+    navigation={navigation}
+    onLogout={logout}
+  >
           <div className="mx-auto max-w-[1600px] space-y-8 p-5 sm:p-8">
             {/* Welcome */}
             <section className="flex flex-wrap items-center justify-between gap-4">
@@ -397,9 +278,7 @@ export default function AdminDashboard() {
               <span>College ERP · Administration Portal</span>
               <span>Midnight Campus Theme</span>
             </footer>
-          </div>
-        </main>
-      </div>
-    </div>
-  );
+           </div>
+  </DashboardLayout>
+);
 }

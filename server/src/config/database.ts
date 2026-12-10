@@ -13,6 +13,7 @@ import { Marks } from '../entities/Marks'
 import { Role } from '../entities/Role'
 import { Permission } from '../entities/Permission'
 import { RolePermission } from '../entities/RolePermission'
+import { StudyMaterial } from '../entities/StudyMaterial'
 import { UserRoleAssignment } from '../entities/UserRoleAssignment'
 
 dotenv.config()
@@ -40,19 +41,20 @@ export const AppDataSource = new DataSource({
     idleTimeout: 60000,
   },
 
-  entities: [
-    User,
-    Department,
-    Subject,
-    FacultySubject,
-    Timetable,
-    Attendance,
-    Marks,
-    Role,
-    Permission,
-    RolePermission,
-    UserRoleAssignment,
-  ],
+entities: [
+  User,
+  Department,
+  Subject,
+  FacultySubject,
+  Timetable,
+  Attendance,
+  Marks,
+  Role,
+  Permission,
+  RolePermission,
+  UserRoleAssignment,
+  StudyMaterial,
+],
 
   synchronize: false,
   logging: false,

@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+
 import {
   GraduationCap, LayoutDashboard, Users, UserRound, Building2,
   BookOpen, CalendarDays, ClipboardCheck, FileText, Settings,ShieldCheck,
@@ -16,6 +16,9 @@ import {
 
 import api from "@/api/axios";
 import { useAuthStore } from "@/stores/authStore";
+import DashboardSidebar from "@/components/layouts/DashboardSidebar";
+import DashboardHeader from "@/components/layouts/DashboardHeader";
+import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 
 interface Subject {
   id: number;
@@ -77,7 +80,7 @@ function getErrorMessage(error: any, fallback: string) {
 }
 
 export default function DepartmentsPage() {
-  const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const user = useAuthStore((state) => state.user);
@@ -358,7 +361,7 @@ export default function DepartmentsPage() {
   const isSaving =
     createMutation.isPending || updateMutation.isPending;
 
-  const navItems = [
+  const navItems: DashboardNavItem[] = [
     { label: "Overview", path: "/admin", icon: LayoutDashboard },
     { label: "Students", path: "/admin/students", icon: Users },
     { label: "Faculty", path: "/admin/faculty", icon: UserRound },
@@ -379,102 +382,24 @@ export default function DepartmentsPage() {
       <div className="flex min-h-screen">
 
         {/* SIDEBAR */}
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-800 bg-[#0D1626] lg:flex">
-          <div className="flex h-20 items-center gap-3 border-b border-slate-800 px-6">
-            <div className="rounded-xl bg-cyan-400/10 p-2.5 text-cyan-300">
-              <GraduationCap size={25} />
-            </div>
-            <div>
-              <h1 className="font-bold tracking-wide">College ERP</h1>
-              <p className="text-xs text-slate-500">Administration</p>
-            </div>
-          </div>
+<DashboardSidebar
+  portalLabel="Administration"
+  navigation={navItems}
+  mobileOpen={mobileOpen}
+  onCloseMobile={() => setMobileOpen(false)}
+  onLogout={logout}
+/>
 
-          <div className="px-4 pt-7">
-            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-              Main Menu
-            </p>
-
-            <nav className="space-y-1">
-              {navItems.map(({ label, icon: Icon, path }) => {
-                const active = label === "Departments";
-
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => navigate(path)}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${
-                      active
-                        ? "border border-cyan-400/10 bg-cyan-400/10 font-medium text-cyan-300"
-                        : "text-slate-400 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    <Icon size={18} />
-                    {label}
-                    {active && (
-                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan-300" />
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div className="mt-auto space-y-2 border-t border-slate-800 p-4">
-            <button
-              type="button"
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 hover:bg-white/5"
-            >
-              <Settings size={18} />
-              Settings
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-rose-400 hover:bg-rose-400/10"
-            >
-              <LogOut size={18} />
-              Sign out
-            </button>
-          </div>
-        </aside>
 
         {/* MAIN */}
-        <main className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-800 bg-[#080E1B]/90 px-5 backdrop-blur-xl sm:px-8">
-            <div>
-              <p className="text-xs text-slate-500">
-                Administration / Departments
-              </p>
-              <h2 className="text-sm font-semibold sm:text-base">
-                Department Management
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-3 sm:gap-5">
-              <button
-                type="button"
-                className="relative rounded-xl border border-slate-700 p-2.5 text-slate-400 hover:bg-white/5"
-                aria-label="Notifications"
-              >
-                <Bell size={18} />
-              </button>
-
-              <div className="flex items-center gap-2 border-l border-slate-800 pl-3 sm:pl-5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-sm font-bold text-white">
-                  {user?.fullName?.charAt(0) ?? "A"}
-                </div>
-                <div className="hidden sm:block">
-                  <p className="max-w-32 truncate text-sm font-medium">
-                    {user?.fullName}
-                  </p>
-                  <p className="text-xs text-slate-500">Administrator</p>
-                </div>
-                <ChevronDown size={15} className="hidden text-slate-500 sm:block" />
-              </div>
-            </div>
-          </header>
+        <main className="min-w-0 flex-1 lg:ml-64">
+<DashboardHeader
+  portalLabel="Administration"
+  pageTitle="Department Management"
+  userName={user?.fullName ?? "Administrator"}
+  roleLabel="Administrator"
+  onMenuClick={() => setMobileOpen(true)}
+/>
 
           <div className="space-y-7 p-5 sm:p-8">
 

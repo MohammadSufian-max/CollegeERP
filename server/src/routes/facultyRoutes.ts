@@ -6,6 +6,14 @@ import {
 } from '../controllers/facultySubjectController'
 
 import {
+  uploadStudyMaterial,
+  getMyStudyMaterials,
+  deleteStudyMaterial,
+} from '../controllers/studyMaterialController'
+
+import { handleMaterialUpload } from '../middleware/uploadMaterial'
+
+import {
   authenticate,
   authorize,
 } from '../middleware/authMiddleware'
@@ -56,5 +64,16 @@ router.post(
   '/marks/:subjectId/submit',
   submitMarks
 );
+
+// STUDY MATERIALS
+router.post(
+  '/materials',
+  handleMaterialUpload,
+  uploadStudyMaterial
+)
+
+router.get('/materials', getMyStudyMaterials)
+
+router.delete('/materials/:id', deleteStudyMaterial)
 
 export default router
