@@ -272,14 +272,20 @@ const logout = useAuthStore((state) => state.logout);
     },
   });
 
-  const { data: faculty = [], isPending: facultyLoading } = useQuery({
-    queryKey: ["admin-faculty"],
-    queryFn: async () => {
-      const response = await api.get("/admin/users");
-      console.log("ADMIN USERS RESPONSE:", response.data);
-      return normalizeFaculty(response.data);
-    },
-  });
+
+const {
+  data: faculty = [],
+  isPending: facultyLoading,
+  isFetching: facultyFetching,
+} = useQuery({
+  queryKey: ["admin-faculty"],
+  queryFn: async () => {
+    const response = await api.get("/admin/users");
+    console.log("ADMIN USERS RESPONSE:", response.data);
+    return normalizeFaculty(response.data);
+  },
+});
+
 
 
 
@@ -304,15 +310,20 @@ const logout = useAuthStore((state) => state.logout);
     [subjects, form.departmentId, form.semester],
   );
 
-  const activeFaculty = useMemo(
-    () =>
-      faculty.filter(
-        (member) =>
-          member.isActive &&
-          (!member.departmentId || member.departmentId === form.departmentId),
-      ),
-    [faculty, form.departmentId],
-  );
+  
+const activeFaculty = useMemo(
+  () =>
+    faculty.filter(
+      (member) =>
+        member.isActive &&
+        (
+          member.departmentId == null ||
+          Number(member.departmentId) === Number(form.departmentId)
+        ),
+    ),
+  [faculty, form.departmentId],
+);
+
 
   // -------------------- DETAIL QUERY --------------------
 
@@ -1162,7 +1173,7 @@ return (
                 <FormField label="Faculty" required>
                   <select
                     value={form.facultyId || ""}
-                    disabled={!form.departmentId || facultyLoading}
+                    disabled={!form.departmentId || facultyFetching}
                     onChange={(event: React.ChangeEvent<HTMLSelectElement>) =>
                       updateField("facultyId", Number(event.target.value))
                     }
