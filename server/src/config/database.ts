@@ -26,8 +26,19 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_DATABASE,
 
   ssl: {
-  minVersion: "TLSv1.2",
-},
+    minVersion: 'TLSv1.2',
+  },
+
+  extra: {
+    connectionLimit: 5,
+    waitForConnections: true,
+    queueLimit: 0,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10000,
+    connectTimeout: 20000,
+    maxIdle: 2,
+    idleTimeout: 60000,
+  },
 
   entities: [
     User,
