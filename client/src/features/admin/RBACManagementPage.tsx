@@ -13,6 +13,37 @@ import { rbacApi } from "./rbacApi";
 
 type Tab = "roles" | "permissions" | "assignments";
 
+type Permission = {
+  id: number;
+  name: string;
+  description?: string | null;
+  module: string;
+  action: string;
+};
+
+type Role = {
+  id: number;
+  name: string;
+  description?: string | null;
+  isActive: boolean;
+  isSystem: boolean;
+  rolePermissions?: {
+    permission: Permission;
+  }[];
+};
+
+type RBACUser = {
+  id: number;
+  fullName: string;
+  email: string;
+  role: string;
+  roleAssignments?: {
+    role: {
+      id: number;
+    };
+  }[];
+};
+
 const navItems = [
   { label: "Overview", icon: LayoutDashboard, path: "/admin" },
   { label: "Students", icon: GraduationCap, path: "/admin/students" },
@@ -46,9 +77,20 @@ export default function RBACManagementPage() {
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
 
-  const rolesQuery = useQuery({ queryKey: ["rbac-roles"], queryFn: rbacApi.getRoles });
-  const permissionsQuery = useQuery({ queryKey: ["rbac-permissions"], queryFn: rbacApi.getPermissions });
-  const usersQuery = useQuery({ queryKey: ["rbac-users"], queryFn: rbacApi.getUsers });
+const rolesQuery = useQuery<Role[]>({
+  queryKey: ["rbac-roles"],
+  queryFn: async () => (await rbacApi.getRoles()) as Role[],
+});
+
+const permissionsQuery = useQuery<Permission[]>({
+  queryKey: ["rbac-permissions"],
+  queryFn: async () => (await rbacApi.getPermissions()) as Permission[],
+});
+
+const usersQuery = useQuery<RBACUser[]>({
+  queryKey: ["rbac-users"],
+  queryFn: async () => (await rbacApi.getUsers()) as RBACUser[],
+});
 
   const roles = rolesQuery.data ?? [];
   const permissions = permissionsQuery.data ?? [];

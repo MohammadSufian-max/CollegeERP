@@ -449,7 +449,7 @@ export default function FacultyPage() {
     }
   }
 
-  function handleFormSubmit(values: FacultyFormValues) {
+  function handleFormSubmit(_values: FacultyFormValues) {
     setFormError("");
 
     if (dialogMode === "ADD") {

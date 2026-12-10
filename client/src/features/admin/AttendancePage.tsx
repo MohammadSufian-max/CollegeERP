@@ -16,7 +16,7 @@ import {
   LogOut,
   Bell,
   ChevronDown,
-  Search,
+  
   RefreshCw,
   Filter,
   X,

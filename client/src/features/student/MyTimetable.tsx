@@ -17,7 +17,6 @@ import {
   BookOpen,
   Clock3,
   CalendarCheck,
-  ArrowUpRight,
   MapPin,
   RefreshCw,
 } from "lucide-react";

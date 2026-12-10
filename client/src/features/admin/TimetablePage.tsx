@@ -10,7 +10,6 @@ ChevronDown,
 ShieldCheck,
 Settings,
 FileText,
-  RefreshCw,
   Pencil,
   Eye,
   Power,
@@ -19,14 +18,14 @@ FileText,
   ChevronRight,
   GraduationCap,
   Building2,
-  Users,
+  
   UserRound,
   BookOpen,
   ClipboardCheck,
-  Award,
+  
   LayoutDashboard,
   LogOut,
-  Menu,
+  
   Clock,
   MapPin,
   AlertCircle,
@@ -240,7 +239,6 @@ const logout = useAuthStore((state) => state.logout);
   const [statusFilter, setStatusFilter] = useState("ALL");
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // -------------------- DATA QUERIES --------------------
 
