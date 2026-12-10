@@ -14,10 +14,7 @@ import {
   BookOpen,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Bell,
-  ChevronDown,
+  
   Search,
   RefreshCw,
   Save,
@@ -273,15 +270,7 @@ const [mobileOpen, setMobileOpen] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  const initials = useMemo(() => {
-    return (user?.fullName ?? "Faculty")
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part: string) => part[0])
-      .join("")
-      .toUpperCase();
-  }, [user?.fullName]);
+
 
   const handleLogout = () => {
     logout();

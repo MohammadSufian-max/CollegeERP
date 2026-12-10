@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+
 import DashboardSidebar from "@/components/layouts/DashboardSidebar";
 import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
@@ -20,16 +20,14 @@ import {
   FileText,
   Search,
   RefreshCw,
-  Bell,
-  LogOut,
+  
   CheckCircle2,
   XCircle,
   Clock3,
   Eye,
   X,
   ShieldCheck,
-  Settings,
-  ChevronDown,
+ 
 } from "lucide-react";
 
 import api from "@/api/axios";
@@ -158,7 +156,7 @@ const groupAssessments = (records: MarkRecord[]): AssessmentGroup[] => {
 };
 
 export default function AdminMarksPage() {
-  const navigate = useNavigate();
+  
   const queryClient = useQueryClient();
   const { user, logout } = useAuthStore();
 const [mobileOpen, setMobileOpen] = useState(false);
@@ -176,7 +174,7 @@ const [mobileOpen, setMobileOpen] = useState(false);
     isError,
     error,
     refetch,
-    isFetching,
+    
   } = useQuery({
     queryKey: ["admin-pending-marks"],
     queryFn: async () => {

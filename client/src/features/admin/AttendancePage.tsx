@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+
 import DashboardSidebar from "@/components/layouts/DashboardSidebar";
 import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
@@ -15,10 +15,7 @@ import {
   ShieldCheck,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Bell,
-  ChevronDown,
+  
   
   RefreshCw,
   Filter,
@@ -114,7 +111,7 @@ const initialFilters: Filters = {
 };
 
 export default function AttendancePage() {
-  const navigate = useNavigate();
+  
   const queryClient = useQueryClient();
 
   const user = useAuthStore((state) => state.user);

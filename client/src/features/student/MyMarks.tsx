@@ -6,17 +6,13 @@ import DashboardSidebar from "@/components/layouts/DashboardSidebar";
 import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 import {
-  GraduationCap,
+  
   LayoutDashboard,
   UserRound,
   CalendarDays,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Search,
-  Bell,
-  ChevronDown,
+  
   BookOpen,
   Award,
   TrendingUp,
@@ -67,14 +63,7 @@ const handleLogout = () => {
 
   const [selectedType, setSelectedType] = useState("ALL");
 
-  const initials =
-    user?.fullName
-      ?.split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() ?? "S";
+
 
   const marks = data?.marks ?? [];
 

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import DashboardSidebar from "@/components/layouts/DashboardSidebar";
 import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
-import { useNavigate } from "react-router-dom";
+
 
 import {
   BookOpen,
@@ -18,24 +18,21 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  GraduationCap,
+  
   Layers,
   BookMarked,
   Filter,
   AlertCircle,
   Loader2,
   Building2,
-  LogOut,
+  
   LayoutDashboard,
   Users,
   UserRound,
   CalendarDays,
   ClipboardCheck,
   Award,
-  Menu,
-  Settings,
-  Bell,
-  ChevronDown,
+  
 } from "lucide-react";
 
 import api from "@/api/axios";
@@ -140,7 +137,7 @@ const [mobileOpen, setMobileOpen] = useState(false);
   const [dialog, setDialog] = useState<DialogType>(null);
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
   const [form, setForm] = useState<SubjectForm>(initialForm);
-const navigate = useNavigate();
+
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("ALL");
   const [semesterFilter, setSemesterFilter] = useState("ALL");
@@ -381,10 +378,7 @@ const navigate = useNavigate();
     }
   }
 
-  function handleLogout() {
-    logout();
-    navigate("/login");
-  }
+
 
   // Client-side search and status filtering
   const filteredSubjects = useMemo(() => {

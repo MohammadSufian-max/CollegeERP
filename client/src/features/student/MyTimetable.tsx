@@ -12,11 +12,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Search,
-  Bell,
-  ChevronDown,
+
   BookOpen,
   Clock3,
   CalendarCheck,
@@ -72,14 +68,7 @@ const handleLogout = () => {
   navigate("/login");
 };
 
-const initials =
-  user?.fullName
-    ?.split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase() ?? "S";
+
 
     const navigation: DashboardNavItem[] = [
   { label: "Overview", path: "/student", icon: LayoutDashboard },

@@ -12,7 +12,7 @@ import {
 } from "@tanstack/react-query";
 
 import {
-  GraduationCap,
+  
   LayoutDashboard,
   Users,
   UserRound,
@@ -22,11 +22,9 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
+  
   Search,
-  Bell,
-  ChevronDown,
+  
   Plus,
   RefreshCw,
   MoreHorizontal,

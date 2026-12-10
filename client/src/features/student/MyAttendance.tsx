@@ -6,17 +6,13 @@ import DashboardSidebar from "@/components/layouts/DashboardSidebar";
 import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 import {
-  GraduationCap,
+ 
   LayoutDashboard,
   UserRound,
   CalendarDays,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Search,
-  Bell,
-  ChevronDown,
+
   Clock3,
   MapPin,
   BookOpen,
@@ -76,14 +72,7 @@ const handleLogout = () => {
 
   const [filter, setFilter] = useState<AttendanceFilter>("ALL");
 
-  const initials =
-    user?.fullName
-      ?.split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() ?? "S";
+
 
   const attendance = data?.attendance ?? [];
 

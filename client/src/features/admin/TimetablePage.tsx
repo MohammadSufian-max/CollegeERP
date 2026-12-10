@@ -8,10 +8,9 @@ import {
   CalendarDays,
   Plus,
   Search,
-  Bell,
-ChevronDown,
+
 ShieldCheck,
-Settings,
+
 FileText,
   Pencil,
   Eye,
@@ -27,7 +26,7 @@ FileText,
   ClipboardCheck,
   
   LayoutDashboard,
-  LogOut,
+  
   
   Clock,
   MapPin,

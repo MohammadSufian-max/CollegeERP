@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+
 import AddStudentDialog from "./components/AddStudentDialog";
 import EditStudentDialog from "./components/EditStudentDialog";
 import DashboardSidebar from "@/components/layouts/DashboardSidebar";

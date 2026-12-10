@@ -5,17 +5,14 @@ import DashboardSidebar from "@/components/layouts/DashboardSidebar";
 import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 import {
-  GraduationCap,
+  
   LayoutDashboard,
   UserRound,
   CalendarDays,
   BookOpen,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Bell,
-  ChevronDown,
+
   Search,
   Clock3,
   MapPin,
@@ -149,18 +146,7 @@ const [mobileOpen, setMobileOpen] = useState(false);
   const today = getIndiaDate();
   const todayDay = getIndiaDay();
 
-  const initials = (user?.fullName ?? "Faculty")
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
-  const handleLogout = async () => {
-    await logout();
-    navigate("/login");
-  };
 
   // Fetch faculty timetable
   useEffect(() => {

@@ -10,17 +10,14 @@ import DashboardSidebar from "@/components/layouts/DashboardSidebar";
 import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 import {
-  GraduationCap,
+  
   LayoutDashboard,
   UserRound,
   CalendarDays,
   BookOpen,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Bell,
-  ChevronDown,
+
   Clock3,
   MapPin,
   BookMarked,
@@ -135,14 +132,6 @@ const MyTimetable = () => {
   const timetables = data?.timetables ?? [];
   const today = getToday();
 
-  const initials =
-    user?.fullName
-      ?.split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() ?? "F";
 
   const filteredTimetable = useMemo(() => {
     if (selectedDay === "ALL") return timetables;
@@ -167,10 +156,7 @@ const MyTimetable = () => {
     timetables.map((item) => item.subjectId)
   ).size;
 
-  const handleLogout = async () => {
-    await logout();
-    navigate("/login");
-  };
+
 
   return (
     <div className="min-h-screen bg-[#080E1B] text-slate-100">

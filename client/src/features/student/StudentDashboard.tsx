@@ -6,11 +6,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Search,
-  Bell,
-  ChevronDown,
+
   BookOpen,
   Clock3,
   CalendarCheck,
@@ -94,14 +90,7 @@ const handleLogout = () => {
   navigate("/login");
 };
   const firstName = user?.fullName?.split(" ")[0] ?? "Student";
-  const initials =
-    user?.fullName
-      ?.split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() ?? "S";
+
 
   const colorStyles: Record<string, string> = {
     cyan: "bg-cyan-400/10 text-cyan-300 ring-cyan-400/20",

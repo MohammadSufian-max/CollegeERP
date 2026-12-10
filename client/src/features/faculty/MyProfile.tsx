@@ -6,17 +6,14 @@ import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 import { useState } from "react";
 import {
-  GraduationCap,
+  
   LayoutDashboard,
   UserRound,
   CalendarDays,
   BookOpen,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Bell,
-  ChevronDown,
+
   Mail,
   Phone,
   ShieldCheck,

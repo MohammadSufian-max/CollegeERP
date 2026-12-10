@@ -5,10 +5,10 @@ import DashboardSidebar from "@/components/layouts/DashboardSidebar";
 import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 import {
-  ArrowLeft, ShieldCheck, KeyRound, Users, Plus, RefreshCw, Search,
+  ArrowLeft, ShieldCheck, KeyRound, Users, Plus, Search,
   Trash2, AlertCircle, GraduationCap, LayoutDashboard,
   UserRound, Building2, BookOpen, CalendarDays, ClipboardCheck, FileText,
-  LogOut,
+  
 } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -62,7 +62,6 @@ const navItems: DashboardNavItem[] = [
 const panel = "rounded-2xl border border-slate-800 bg-[#101A2B]";
 const field = "w-full rounded-xl border border-slate-700 bg-[#0B1423] px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-cyan-400";
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
-const secondary = "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300 transition hover:border-cyan-400/40 hover:text-cyan-300 disabled:opacity-50";
 
 export default function RBACManagementPage() {
   const navigate = useNavigate();
@@ -146,7 +145,7 @@ const usersQuery = useQuery<RBACUser[]>({
     `${p.name} ${p.description ?? ""}`.toLowerCase().includes(search.toLowerCase())
   );
 
-  const refresh = () => { rolesQuery.refetch(); permissionsQuery.refetch(); usersQuery.refetch(); };
+ 
   const loading = rolesQuery.isLoading || permissionsQuery.isLoading || usersQuery.isLoading;
   const error = rolesQuery.isError || permissionsQuery.isError || usersQuery.isError;
 

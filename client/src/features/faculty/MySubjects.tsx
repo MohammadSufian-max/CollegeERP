@@ -21,10 +21,7 @@ import {
   BookOpen,
   ClipboardCheck,
   FileText,
-  Settings,
-  LogOut,
-  Bell,
-  ChevronDown,
+
   BookMarked,
   RefreshCw,
   AlertCircle,
@@ -125,14 +122,7 @@ const MySubjects = () => {
 
   const subjects = data?.subjects ?? [];
 
-  const initials =
-    user?.fullName
-      ?.split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() ?? "F";
+
 
   const semesters = useMemo(
     () =>
@@ -164,10 +154,7 @@ const MySubjects = () => {
     0,
   );
 
-  const handleLogout = async () => {
-    await logout();
-    navigate("/login");
-  };
+
 
   return (
     <div className="min-h-screen bg-[#080E1B] text-slate-100">
