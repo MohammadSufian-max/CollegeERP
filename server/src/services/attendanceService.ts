@@ -642,5 +642,158 @@ export const getAllAttendanceService = async (filters: {
   };
 };
 
+// ADMIN: GET STUDENT ATTENDANCE SUMMARY
+export const getAdminStudentAttendanceSummaryService = async (
+  studentId: number
+) => {
+  validateId(studentId, "student ID");
 
+  // Admin can view inactive students too.
+  const student = await userRepo().findOne({
+    where: {
+      id: studentId,
+      role: UserRole.STUDENT,
+    },
+    select: {
+      id: true,
+      departmentId: true,
+      semester: true,
+    },
+  });
+
+  if (!student) {
+    throw new AttendanceServiceError("Student not found.", 404);
+  }
+
+  if (!student.departmentId || !student.semester) {
+    throw new AttendanceServiceError(
+      "Student department or semester is not assigned."
+    );
+  }
+
+  const subjects = await subjectRepo().find({
+    where: {
+      departmentId: student.departmentId,
+      semester: student.semester,
+      isActive: true,
+    },
+    order: { name: "ASC" },
+  });
+
+  const attendanceRecords = await attendanceRepo().find({
+    where: { studentId },
+    relations: {
+      timetable: {
+        subject: true,
+      },
+    },
+  });
+
+  const summary = subjects.map((subject) => {
+    const records = attendanceRecords.filter(
+      (record) => record.timetable.subjectId === subject.id
+    );
+
+    const totalLectures = records.length;
+    const present = records.filter(
+      (record) => record.status === AttendanceStatus.PRESENT
+    ).length;
+    const absent = records.filter(
+      (record) => record.status === AttendanceStatus.ABSENT
+    ).length;
+
+    return {
+      subjectId: subject.id,
+      subjectName: subject.name,
+      subjectCode: subject.code,
+      totalLectures,
+      present,
+      absent,
+      percentage:
+        totalLectures > 0
+          ? Number(((present / totalLectures) * 100).toFixed(2))
+          : 0,
+    };
+  });
+
+  const totalLectures = summary.reduce(
+    (total, item) => total + item.totalLectures,
+    0
+  );
+  const totalPresent = summary.reduce(
+    (total, item) => total + item.present,
+    0
+  );
+  const totalAbsent = summary.reduce(
+    (total, item) => total + item.absent,
+    0
+  );
+
+  return {
+    overall: {
+      totalLectures,
+      present: totalPresent,
+      absent: totalAbsent,
+      percentage:
+        totalLectures > 0
+          ? Number(((totalPresent / totalLectures) * 100).toFixed(2))
+          : 0,
+    },
+    count: summary.length,
+    subjects: summary,
+  };
+};
+
+
+// ADMIN: GET STUDENT ATTENDANCE HISTORY
+export const getAdminStudentAttendanceHistoryService = async (
+  studentId: number
+) => {
+  validateId(studentId, "student ID");
+
+  const student = await userRepo().findOne({
+    where: {
+      id: studentId,
+      role: UserRole.STUDENT,
+    },
+    select: { id: true },
+  });
+
+  if (!student) {
+    throw new AttendanceServiceError("Student not found.", 404);
+  }
+
+  const records = await attendanceRepo().find({
+    where: { studentId },
+    relations: {
+      timetable: {
+        subject: true,
+      },
+    },
+    order: {
+      lectureDate: "DESC",
+      id: "DESC",
+    },
+  });
+
+  const attendance = records.map((record) => ({
+    id: record.id,
+    lectureDate: record.lectureDate,
+    status: record.status,
+    timetableId: record.timetableId,
+    subject: {
+      id: record.timetable.subject.id,
+      name: record.timetable.subject.name,
+      code: record.timetable.subject.code,
+    },
+    startTime: record.timetable.startTime,
+    endTime: record.timetable.endTime,
+    roomNumber: record.timetable.roomNumber,
+  }));
+
+  return {
+    count: attendance.length,
+    attendance,
+  };
+};
 

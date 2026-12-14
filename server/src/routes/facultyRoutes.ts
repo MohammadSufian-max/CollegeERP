@@ -9,6 +9,7 @@ import {
   uploadStudyMaterial,
   getMyStudyMaterials,
   deleteStudyMaterial,
+  downloadFacultyStudyMaterial,
 } from '../controllers/studyMaterialController'
 
 import { handleMaterialUpload } from '../middleware/uploadMaterial'
@@ -74,6 +75,11 @@ router.post(
 
 router.get('/materials', getMyStudyMaterials)
 
+router.delete('/materials/:id', deleteStudyMaterial)
+
+router.post('/materials', handleMaterialUpload, uploadStudyMaterial)
+router.get('/materials', getMyStudyMaterials)
+router.get('/materials/:id/download', downloadFacultyStudyMaterial)
 router.delete('/materials/:id', deleteStudyMaterial)
 
 export default router

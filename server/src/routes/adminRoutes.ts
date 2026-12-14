@@ -35,7 +35,6 @@ const router = Router()
 
 // All admin routes require Admin authentication
 router.use(authenticate, authorize(UserRole.ADMIN))
-
 router.post('/users', createUser)
 router.get('/users', getAllUsers)
 router.get('/users/:id', getUserById)

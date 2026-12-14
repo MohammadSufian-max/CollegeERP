@@ -5,6 +5,11 @@ import { StudyMaterial } from '../entities/StudyMaterial'
 import { FacultySubject } from '../entities/FacultySubject'
 import { AuthRequest } from '../middleware/authMiddleware'
 
+
+import { User, UserRole } from '../entities/User'
+
+
+
 export const uploadStudyMaterial = async (
   req: AuthRequest,
   res: Response
@@ -193,6 +198,216 @@ export const deleteStudyMaterial = async (
     return res.status(500).json({
       success: false,
       message: 'Failed to delete study material',
+    })
+  }
+}
+
+
+
+// FACULTY: Download own uploaded material
+export const downloadFacultyStudyMaterial = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const materialId = Number(req.params.id)
+    const facultyId = req.user!.id
+
+    if (!Number.isInteger(materialId) || materialId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid material ID.',
+      })
+    }
+
+    const material = await AppDataSource
+      .getRepository(StudyMaterial)
+      .findOne({
+        where: {
+          id: materialId,
+          facultyId,
+        },
+      })
+
+    if (!material) {
+      return res.status(404).json({
+        success: false,
+        message: 'Study material not found.',
+      })
+    }
+
+    const safeFileName = material.fileName.replace(/["\\\r\n]/g, '_')
+
+    res.setHeader('Content-Type', material.mimeType)
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${safeFileName}"`
+    )
+    res.setHeader('Content-Length', material.fileSize)
+
+    return res.send(material.fileData)
+  } catch (error) {
+    console.error('Faculty material download error:', error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to download study material.',
+    })
+  }
+}
+
+
+// STUDENT: Get materials for student's department and semester
+export const getStudentStudyMaterials = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const student = await AppDataSource
+      .getRepository(User)
+      .findOne({
+        where: {
+          id: req.user!.id,
+          role: UserRole.STUDENT,
+          isActive: true,
+        },
+        select: {
+  id: true,
+  departmentId: true,
+  semester: true,
+},
+      })
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: 'Student not found.',
+      })
+    }
+
+    if (!student.departmentId || !student.semester) {
+      return res.status(400).json({
+        success: false,
+        message: 'Student department or semester is not assigned.',
+      })
+    }
+
+    const materials = await AppDataSource
+      .getRepository(StudyMaterial)
+      .createQueryBuilder('material')
+      .innerJoinAndSelect('material.subject', 'subject')
+      .where('subject.departmentId = :departmentId', {
+        departmentId: student.departmentId,
+      })
+      .andWhere('subject.semester = :semester', {
+        semester: student.semester,
+      })
+      .select([
+        'material.id',
+        'material.title',
+        'material.description',
+        'material.fileName',
+        'material.mimeType',
+        'material.fileSize',
+        'material.facultyId',
+        'material.subjectId',
+        'material.createdAt',
+        'subject.id',
+        'subject.name',
+        'subject.code',
+      ])
+      .orderBy('material.createdAt', 'DESC')
+      .getMany()
+
+    return res.status(200).json({
+      success: true,
+      count: materials.length,
+      materials,
+    })
+  } catch (error) {
+    console.error('Get student study materials error:', error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch study materials.',
+    })
+  }
+}
+
+
+// STUDENT: Download material after department and semester verification
+export const downloadStudentStudyMaterial = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const materialId = Number(req.params.id)
+
+    if (!Number.isInteger(materialId) || materialId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid material ID.',
+      })
+    }
+
+    const student = await AppDataSource
+      .getRepository(User)
+      .findOne({
+        where: {
+          id: req.user!.id,
+          role: UserRole.STUDENT,
+          isActive: true,
+        },
+        select: {
+  id: true,
+  departmentId: true,
+  semester: true,
+},
+      })
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: 'Student not found.',
+      })
+    }
+
+    const material = await AppDataSource
+      .getRepository(StudyMaterial)
+      .createQueryBuilder('material')
+      .innerJoinAndSelect('material.subject', 'subject')
+      .where('material.id = :materialId', { materialId })
+      .andWhere('subject.departmentId = :departmentId', {
+        departmentId: student.departmentId,
+      })
+      .andWhere('subject.semester = :semester', {
+        semester: student.semester,
+      })
+      .getOne()
+
+    if (!material) {
+      return res.status(404).json({
+        success: false,
+        message: 'Study material not found or access denied.',
+      })
+    }
+
+    const safeFileName = material.fileName.replace(/["\\\r\n]/g, '_')
+
+    res.setHeader('Content-Type', material.mimeType)
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${safeFileName}"`
+    )
+    res.setHeader('Content-Length', material.fileSize)
+
+    return res.send(material.fileData)
+  } catch (error) {
+    console.error('Student material download error:', error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to download study material.',
     })
   }
 }

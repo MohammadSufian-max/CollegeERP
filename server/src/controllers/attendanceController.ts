@@ -7,6 +7,8 @@ import {
   getStudentAttendanceService,
   getStudentAttendanceSummaryService,
   correctHistoricalAttendanceService,
+  getAdminStudentAttendanceSummaryService,
+getAdminStudentAttendanceHistoryService,
   getAllAttendanceService
 } from '../services/attendanceService';
 import { parseId } from '../utils/parseId';
@@ -209,6 +211,54 @@ export const getAllAttendance = async (
       error,
       res,
       'Failed to fetch attendance records.'
+    );
+  }
+};
+// ADMIN: GET STUDENT ATTENDANCE SUMMARY
+export const getAdminStudentAttendanceSummary = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const studentId = parseId(req.params.studentId);
+
+    const result =
+      await getAdminStudentAttendanceSummaryService(studentId);
+
+    return res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    return handleServiceError(
+      error,
+      res,
+      "Failed to fetch student attendance summary."
+    );
+  }
+};
+
+
+// ADMIN: GET STUDENT ATTENDANCE HISTORY
+export const getAdminStudentAttendanceHistory = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const studentId = parseId(req.params.studentId);
+
+    const result =
+      await getAdminStudentAttendanceHistoryService(studentId);
+
+    return res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    return handleServiceError(
+      error,
+      res,
+      "Failed to fetch student attendance history."
     );
   }
 };

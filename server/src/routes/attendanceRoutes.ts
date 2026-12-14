@@ -2,6 +2,10 @@
 import { Router } from 'express';
 import { authenticate, authorize } from '../middleware/authMiddleware';
 import { UserRole } from '../entities/User';
+import {
+  getAdminStudentAttendanceSummary,
+  getAdminStudentAttendanceHistory,
+} from "../controllers/attendanceController";
 
 import {
   getLectureStudents,
@@ -12,6 +16,19 @@ import {
 const router = Router();
 
 router.use(authenticate);
+
+// ADMIN: STUDENT ATTENDANCE ANALYTICS
+router.get(
+  "/admin/students/:studentId/summary",
+  authorize(UserRole.ADMIN),
+  getAdminStudentAttendanceSummary
+);
+
+router.get(
+  "/admin/students/:studentId/history",
+  authorize(UserRole.ADMIN),
+  getAdminStudentAttendanceHistory
+);
 
 // FACULTY: GET STUDENTS FOR A LECTURE
 router.get(

@@ -22,6 +22,8 @@ import FacultyMySubjects from "@/features/faculty/MySubjects";
 import StudentAttendance from "@/features/faculty/StudentAttendance";
 import MarksManagement from "@/features/faculty/MarksManagement";
 import RBACManagementPage from "@/features/admin/RBACManagementPage";
+import StudentDetailsPage from "@/features/admin/StudentDetailsPage";
+import FacultyDetailsPage from "@/features/admin/FacultyDetailsPage";
 
 
 function DashboardPage() {
@@ -74,10 +76,18 @@ export default function App() {
   <Route path="/admin/timetable" element={<TimetablePage />} />
   <Route path="/admin/marks" element={<AdminMarksPage />} />
   <Route path="/admin/attendance" element={<AttendancePage />}/>
+  <Route
+  path="/admin/students/:id"
+  element={<StudentDetailsPage />}
+/>
    <Route
           path="/admin/access-control"
           element={<RBACManagementPage />}
         />
+        <Route
+  path="/admin/faculty/:id"
+  element={<FacultyDetailsPage />}
+/>
 </Route>
 
       <Route element={<ProtectedRoute allowedRoles={["FACULTY"]} />}>

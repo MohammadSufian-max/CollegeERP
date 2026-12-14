@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import DashboardSidebar from "@/components/layouts/DashboardSidebar";
@@ -154,7 +155,7 @@ function formatDate(date?: string) {
 export default function FacultyPage() {
   
   const queryClient = useQueryClient();
-
+const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
 const [mobileOpen, setMobileOpen] = useState(false);
@@ -700,9 +701,10 @@ const [mobileOpen, setMobileOpen] = useState(false);
                       <tbody className="divide-y divide-slate-800">
                         {paginatedFaculty.map((member) => (
                           <tr
-                            key={member.id}
-                            className="transition hover:bg-slate-800/20"
-                          >
+  key={member.id}
+  onClick={() => navigate(`/admin/faculty/${member.id}`)}
+  className="cursor-pointer transition hover:bg-cyan-400/5"
+>
                             <td className="px-5 py-4">
                               <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-sm font-semibold text-cyan-300">
@@ -752,7 +754,10 @@ const [mobileOpen, setMobileOpen] = useState(false);
                             <td className="px-5 py-4">
                               <div className="flex items-center justify-end gap-2">
                                 <button
-                                  onClick={() => openViewDialog(member)}
+                                  onClick={(event) => {
+  event.stopPropagation();
+  openViewDialog(member);
+}}
                                   title="View"
                                   className="rounded-lg border border-slate-700 p-2 text-slate-400 transition hover:border-cyan-400/40 hover:text-cyan-300"
                                 >
@@ -760,7 +765,10 @@ const [mobileOpen, setMobileOpen] = useState(false);
                                 </button>
 
                                 <button
-                                  onClick={() => openEditDialog(member)}
+                                  onClick={(event) => {
+  event.stopPropagation();
+  openEditDialog(member);
+}}
                                   title="Edit"
                                   className="rounded-lg border border-slate-700 p-2 text-slate-400 transition hover:border-violet-400/40 hover:text-violet-300"
                                 >
@@ -768,7 +776,10 @@ const [mobileOpen, setMobileOpen] = useState(false);
                                 </button>
 
                                 <button
-                                  onClick={() => handleStatusChange(member)}
+                                  onClick={(event) => {
+  event.stopPropagation();
+  handleStatusChange(member);
+}}
                                   disabled={statusMutation.isPending}
                                   title={
                                     member.isActive ? "Deactivate" : "Activate"
@@ -787,10 +798,11 @@ const [mobileOpen, setMobileOpen] = useState(false);
                                 </button>
 
                                 <button
-                                  onClick={() => {
-                                    setSelectedFaculty(member);
-                                    setShowActions(true);
-                                  }}
+                                  onClick={(event) => {
+  event.stopPropagation();
+  setSelectedFaculty(member);
+  setShowActions(true);
+}}
                                   title="More actions"
                                   className="rounded-lg border border-slate-700 p-2 text-slate-400 transition hover:text-white"
                                 >

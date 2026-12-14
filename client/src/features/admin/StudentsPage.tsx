@@ -6,6 +6,7 @@ import EditStudentDialog from "./components/EditStudentDialog";
 import DashboardSidebar from "@/components/layouts/DashboardSidebar";
 import DashboardHeader from "@/components/layouts/DashboardHeader";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
+import { useNavigate } from "react-router-dom";
 import {
   GraduationCap,
   LayoutDashboard,
@@ -30,7 +31,7 @@ import {
 
 import api from "@/api/axios";
 import { useAuthStore } from "@/stores/authStore";
-import StudentDetailsDialog from "./components/StudentDetailsDialog";
+
 
 interface Student {
   id: number;
@@ -53,6 +54,7 @@ function StudentsPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const queryClient = useQueryClient();
   const [addStudentOpen, setAddStudentOpen] = useState(false);
+  const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const token = useAuthStore((state) => state.token);
@@ -61,10 +63,7 @@ function StudentsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-  const [detailsStudentId, setDetailsStudentId] = useState<
-    number | string | null
-  >(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
+
 
   const {
     data: students = [],
@@ -325,22 +324,36 @@ const navItems: DashboardNavItem[] = [
                   <tbody className="divide-y divide-slate-800/80">
                     {isLoading &&
                       Array.from({ length: 4 }).map((_, index) => (
-                        <tr key={index}>
-                          {Array.from({ length: 5 }).map((__, cell) => (
-                            <td key={cell} className="px-5 py-5">
-                              <div className="h-4 animate-pulse rounded bg-slate-800" />
-                            </td>
-                          ))}
-                        </tr>
+                        
+<tr key={index}>
+  {Array.from({ length: 5 }).map((__, cell) => (
+    <td key={cell} className="px-5 py-5">
+      <div className="h-4 animate-pulse rounded bg-slate-800" />
+    </td>
+  ))}
+</tr>
+
                       ))}
 
                     {!isLoading &&
                       !isError &&
-                      filteredStudents.map((student) => (
-                        <tr
-                          key={student.id}
-                          className="transition hover:bg-white/[0.025]"
-                        >
+                     
+filteredStudents.map((student) => (
+  <tr
+    key={student.id}
+    onClick={() => navigate(`/admin/students/${student.id}`)}
+    onKeyDown={(event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        navigate(`/admin/students/${student.id}`);
+      }
+    }}
+    tabIndex={0}
+    role="link"
+    aria-label={`View ${student.fullName} details`}
+    className="cursor-pointer transition-all duration-200 hover:bg-cyan-400/[0.045] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-cyan-400/40"
+  >
+
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
                               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 font-semibold text-cyan-300">
@@ -388,16 +401,21 @@ const navItems: DashboardNavItem[] = [
                             </span>
                           </td>
 
-                          <td className="px-5 py-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedStudent(student)}
-                              className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white"
-                              aria-label={`Actions for ${student.fullName}`}
-                            >
-                              <MoreHorizontal size={19} />
-                            </button>
-                          </td>
+                          
+<td className="px-5 py-4 text-right">
+  <button
+    type="button"
+    onClick={(event) => {
+      event.stopPropagation();
+      setSelectedStudent(student);
+    }}
+    className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white"
+    aria-label={`Actions for ${student.fullName}`}
+  >
+    <MoreHorizontal size={19} />
+  </button>
+</td>
+
                         </tr>
                       ))}
 
@@ -499,16 +517,16 @@ const navItems: DashboardNavItem[] = [
             </button>
 
             <button
-              type="button"
-              onClick={() => {
-                setDetailsStudentId(selectedStudent.id);
-                setDetailsOpen(true);
-                setSelectedStudent(null);
-              }}
-              className=" w-full rounded-xl border border-cyan-400/20 px-4 py-3 text-sm font-semibold text-cyan-300 transition hover:bg-cyan-400/10"
-            >
-              View Details
-            </button>
+  type="button"
+  onClick={() => {
+    const studentId = selectedStudent.id;
+    setSelectedStudent(null);
+    navigate(`/admin/students/${studentId}`);
+  }}
+  className="w-full rounded-xl border border-cyan-400/20 px-4 py-3 text-sm font-semibold text-cyan-300 transition hover:bg-cyan-400/10"
+>
+  View Details
+</button>
 </div>
             {statusMutation.isError && (
               <p className="mt-3 text-sm text-rose-300">
@@ -527,12 +545,6 @@ const navItems: DashboardNavItem[] = [
         onCreated={() => refetch()}
       />
 
-      <StudentDetailsDialog
-        open={detailsOpen}
-        onOpenChange={setDetailsOpen}
-        studentId={detailsStudentId}
-        token={token ?? ""}
-      />
 
       <EditStudentDialog
         open={editStudentOpen}

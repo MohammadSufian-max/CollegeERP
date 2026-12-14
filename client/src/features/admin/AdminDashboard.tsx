@@ -1,29 +1,27 @@
+
 import { useQuery } from "@tanstack/react-query";
 
 import DashboardLayout from "@/components/layouts/DashboardLayout";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
+
 import {
   GraduationCap,
   Users,
   Building2,
   BookOpen,
-  ArrowUpRight,
   RefreshCw,
-
   LayoutDashboard,
   ShieldCheck,
-  
   Layers3,
   CalendarDays,
   ClipboardCheck,
   FileText,
-  
   Activity,
+  TrendingUp,
 } from "lucide-react";
 
 import { getAdminDashboardData } from "./adminApi";
 import { useAuthStore } from "@/stores/authStore";
-
 
 const navigation: DashboardNavItem[] = [
   { label: "Overview", path: "/admin", icon: LayoutDashboard },
@@ -40,245 +38,426 @@ const navigation: DashboardNavItem[] = [
 export default function AdminDashboard() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-  const { data, isLoading, isError, refetch } = useQuery({
+
+  const { data, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["admin-dashboard"],
     queryFn: getAdminDashboardData,
   });
 
-  const stats = [
+  // Actual backend values
+  const totalStudents = data?.totalStudents ?? 0;
+  const activeStudents = data?.activeStudents ?? 0;
+
+  const totalFaculty = data?.totalFaculty ?? 0;
+  const activeFaculty = data?.activeFaculty ?? 0;
+
+  const totalDepartments = data?.totalDepartments ?? 0;
+  const totalSubjects = data?.totalSubjects ?? 0;
+
+  // Active / inactive distribution
+  const inactiveStudents = Math.max(0, totalStudents - activeStudents);
+  const inactiveFaculty = Math.max(0, totalFaculty - activeFaculty);
+
+  const totalUsers = totalStudents + totalFaculty;
+
+  const chartSegments = [
     {
-      label: "Total Students",
-      value: data?.totalStudents,
-      subtitle: `${data?.activeStudents ?? 0} active students`,
-      icon: GraduationCap,
-      color: "cyan",
+      label: "Active Students",
+      value: activeStudents,
+      color: "#22D3EE",
+      dot: "bg-cyan-400",
     },
     {
-      label: "Total Faculty",
-      value: data?.totalFaculty,
-      subtitle: `${data?.activeFaculty ?? 0} active faculty`,
-      icon: Users,
-      color: "blue",
+      label: "Inactive Students",
+      value: inactiveStudents,
+      color: "#3B82F6",
+      dot: "bg-blue-500",
     },
     {
-      label: "Departments",
-      value: data?.totalDepartments,
-      subtitle: "Academic departments",
-      icon: Building2,
-      color: "violet",
+      label: "Active Faculty",
+      value: activeFaculty,
+      color: "#A78BFA",
+      dot: "bg-violet-400",
     },
     {
-      label: "Total Subjects",
-      value: data?.totalSubjects,
-      subtitle: "Registered subjects",
-      icon: BookOpen,
-      color: "amber",
+      label: "Inactive Faculty",
+      value: inactiveFaculty,
+      color: "#F59E0B",
+      dot: "bg-amber-400",
     },
   ];
 
-  const colorStyles: Record<string, string> = {
-    cyan: "bg-cyan-400/10 text-cyan-300 ring-cyan-400/20",
-    blue: "bg-blue-400/10 text-blue-300 ring-blue-400/20",
-    violet: "bg-violet-400/10 text-violet-300 ring-violet-400/20",
-    amber: "bg-amber-400/10 text-amber-300 ring-amber-400/20",
-  };
+  // Dynamic donut chart calculation
+  let currentPercentage = 0;
 
- return (
-  <DashboardLayout
-    portalLabel="Administration"
-    pageTitle="Dashboard Overview"
-    userName={user?.fullName ?? "Administrator"}
-    roleLabel="Administrator"
-    navigation={navigation}
-    onLogout={logout}
-  >
-          <div className="mx-auto max-w-[1600px] space-y-8 p-5 sm:p-8">
-            {/* Welcome */}
-            <section className="flex flex-wrap items-center justify-between gap-4">
+  const gradientStops = chartSegments.map((segment) => {
+    const percentage =
+      totalUsers > 0 ? (segment.value / totalUsers) * 100 : 0;
+
+    const start = currentPercentage;
+    currentPercentage += percentage;
+
+    return `${segment.color} ${start}% ${currentPercentage}%`;
+  });
+
+  const donutBackground =
+    totalUsers > 0
+      ? `conic-gradient(${gradientStops.join(", ")})`
+      : "#253449";
+
+  const academicStats = [
+    {
+      label: "Departments",
+      value: totalDepartments,
+      icon: Building2,
+      color: "text-violet-300",
+      bg: "bg-violet-400/10",
+    },
+    {
+      label: "Total Subjects",
+      value: totalSubjects,
+      icon: BookOpen,
+      color: "text-cyan-300",
+      bg: "bg-cyan-400/10",
+    },
+  ];
+
+  const activePercentage = (active: number, total: number) =>
+    total > 0 ? Math.round((active / total) * 100) : 0;
+
+  return (
+    <DashboardLayout
+      portalLabel="Administration"
+      pageTitle="Dashboard Overview"
+      userName={user?.fullName ?? "Administrator"}
+      roleLabel="Administrator"
+      navigation={navigation}
+      onLogout={logout}
+    >
+      <div className="mx-auto max-w-[1600px] space-y-8 p-5 sm:p-8">
+
+        {/* Welcome Section */}
+        <section className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="mb-2 text-sm text-cyan-300">
+              Welcome back, Administrator
+            </p>
+
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Campus Overview
+            </h1>
+
+            <p className="mt-2 text-sm text-slate-400">
+              Here's what's happening across your institution.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="flex items-center gap-2 rounded-xl border border-slate-700 bg-[#101A2B] px-4 py-2.5 text-sm text-slate-300 transition hover:border-cyan-400/40 hover:text-cyan-300 disabled:opacity-50"
+          >
+            <RefreshCw
+              size={15}
+              className={isFetching ? "animate-spin" : ""}
+            />
+            Refresh data
+          </button>
+        </section>
+
+        {/* Error */}
+        {isError && (
+          <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-sm text-rose-300">
+            Unable to load dashboard data. Check that the backend is running
+            and your admin session is valid.
+
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="ml-2 underline"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Main Analytics Section */}
+        <section className="grid gap-5 xl:grid-cols-5">
+
+          {/* Large Donut Chart */}
+          <div className="rounded-2xl border border-slate-800 bg-[#101A2B] p-6 sm:p-8 xl:col-span-3">
+
+            <div className="mb-8 flex items-center justify-between">
               <div>
-                <p className="mb-2 text-sm text-cyan-300">
-                  Welcome back, Administrator
-                </p>
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  Campus Overview
-                </h1>
-                <p className="mt-2 text-sm text-slate-400">
-                  Here's what's happening across your institution.
+                <h2 className="font-semibold">
+                  User Distribution
+                </h2>
+
+                <p className="mt-1 text-xs text-slate-500">
+                  Active and inactive users across the institution
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => refetch()}
-                className="flex items-center gap-2 rounded-xl border border-slate-700 bg-[#101A2B] px-4 py-2.5 text-sm text-slate-300 transition hover:border-cyan-400/40 hover:text-cyan-300"
-              >
-                <RefreshCw size={15} />
-                Refresh data
-              </button>
-            </section>
+              <div className="rounded-xl bg-cyan-400/10 p-3 text-cyan-300">
+                <Users size={21} />
+              </div>
+            </div>
 
-            {/* Error */}
-            {isError && (
-              <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-sm text-rose-300">
-                Unable to load dashboard data. Check that the backend is running
-                and your admin session is valid.
-                <button
-                  type="button"
-                  onClick={() => refetch()}
-                  className="ml-2 underline"
+            <div className="flex flex-col items-center justify-center gap-9 lg:flex-row lg:gap-12">
+
+              {/* Donut */}
+              <div className="relative flex h-[240px] w-[240px] shrink-0 items-center justify-center sm:h-[270px] sm:w-[270px]">
+
+                <div
+                  className="h-full w-full rounded-full p-[19px] shadow-[0_0_45px_rgba(34,211,238,0.08)]"
+                  style={{ background: donutBackground }}
+                  role="img"
+                  aria-label={`User distribution: ${totalUsers} total users`}
                 >
-                  Retry
-                </button>
-              </div>
-            )}
+                  <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-slate-700/60 bg-[#101A2B]">
+                    <span className="text-xs font-medium text-slate-400">
+                      Total Users
+                    </span>
 
-            {/* Statistics */}
-            <section>
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-semibold">Institution Statistics</h2>
-                <span className="text-xs text-slate-500">
-                  Live data from backend
-                </span>
-              </div>
+                    <span className="mt-2 text-4xl font-bold tracking-tight text-white">
+                      {isLoading
+                        ? "—"
+                        : totalUsers.toLocaleString()}
+                    </span>
 
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {stats.map((stat) => {
-                  const Icon = stat.icon;
-
-                  return (
-                    <article
-                      key={stat.label}
-                      className="rounded-2xl border border-slate-800 bg-[#101A2B] p-5 transition hover:-translate-y-0.5 hover:border-slate-700"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div
-                          className={`rounded-xl p-3 ring-1 ${colorStyles[stat.color]}`}
-                        >
-                          <Icon size={21} />
-                        </div>
-                        <ArrowUpRight size={18} className="text-slate-600" />
-                      </div>
-
-                      <p className="mt-5 text-sm text-slate-400">
-                        {stat.label}
-                      </p>
-
-                      <p className="mt-1 text-3xl font-bold tracking-tight">
-                        {isLoading ? (
-                          <span className="inline-block h-9 w-16 animate-pulse rounded bg-slate-700" />
-                        ) : (
-                          (stat.value ?? 0).toLocaleString()
-                        )}
-                      </p>
-
-                      <p className="mt-2 text-xs text-slate-500">
-                        {isLoading ? "Loading..." : stat.subtitle}
-                      </p>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Lower section */}
-            <section className="grid gap-5 xl:grid-cols-3">
-              <div className="rounded-2xl border border-slate-800 bg-[#101A2B] p-6 xl:col-span-2">
-                <div className="mb-6 flex items-center justify-between">
-                  <div>
-                    <h2 className="font-semibold">Academic Structure</h2>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Department and subject overview
-                    </p>
-                  </div>
-                  <Layers3 size={20} className="text-cyan-300" />
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-xl border border-slate-800 bg-[#0B1423] p-5">
-                    <div className="flex items-center gap-2 text-sm text-slate-400">
-                      <Building2 size={17} className="text-violet-300" />
-                      Departments
-                    </div>
-                    <p className="mt-3 text-2xl font-bold">
-                      {isLoading ? "—" : (data?.totalDepartments ?? 0)}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-slate-800 bg-[#0B1423] p-5">
-                    <div className="flex items-center gap-2 text-sm text-slate-400">
-                      <BookOpen size={17} className="text-cyan-300" />
-                      Subjects
-                    </div>
-                    <p className="mt-3 text-2xl font-bold">
-                      {isLoading ? "—" : (data?.totalSubjects ?? 0)}
-                    </p>
+                    <span className="mt-1 text-xs text-slate-500">
+                      Students & Faculty
+                    </span>
                   </div>
                 </div>
+              </div>
 
-                <div className="mt-5 flex items-center gap-3 rounded-xl border border-cyan-400/10 bg-cyan-400/[0.04] p-4">
-                  <Activity size={19} className="shrink-0 text-cyan-300" />
-                  <p className="text-xs leading-5 text-slate-400">
-                    Statistics are calculated from the current department,
-                    subject and user records.
+              {/* Chart Legend */}
+              <div className="w-full max-w-[260px] space-y-5">
+
+                <div className="mb-5">
+                  <p className="text-sm font-semibold text-slate-200">
+                    Distribution Details
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    User account breakdown
                   </p>
                 </div>
-              </div>
 
-              <div className="rounded-2xl border border-slate-800 bg-[#101A2B] p-6">
-                <h2 className="font-semibold">Quick Summary</h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Current institution records
-                </p>
+                {chartSegments.map((segment) => {
+                  const percentage =
+                    totalUsers > 0
+                      ? ((segment.value / totalUsers) * 100).toFixed(1)
+                      : "0.0";
 
-                <div className="mt-6 space-y-5">
-                  {[
-                    {
-                      label: "Active Students",
-                      value: data?.activeStudents,
-                      color: "bg-cyan-400",
-                    },
-                    {
-                      label: "Active Faculty",
-                      value: data?.activeFaculty,
-                      color: "bg-blue-400",
-                    },
-                    {
-                      label: "Total Departments",
-                      value: data?.totalDepartments,
-                      color: "bg-violet-400",
-                    },
-                  ].map((item) => (
-                    <div key={item.label}>
-                      <div className="mb-2 flex justify-between text-sm">
-                        <span className="text-slate-400">{item.label}</span>
-                        <span className="font-semibold">
-                          {isLoading ? "—" : (item.value ?? 0)}
+                  return (
+                    <div key={segment.label}>
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`h-2.5 w-2.5 rounded-full ${segment.dot}`}
+                          />
+
+                          <span className="text-xs text-slate-400">
+                            {segment.label}
+                          </span>
+                        </div>
+
+                        <span className="text-sm font-semibold text-slate-200">
+                          {isLoading
+                            ? "—"
+                            : segment.value.toLocaleString()}
                         </span>
                       </div>
+
                       <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
                         <div
-                          className={`h-full rounded-full ${item.color}`}
+                          className="h-full rounded-full transition-all duration-700"
                           style={{
-                            width: item.value && item.value > 0 ? "100%" : "0%",
+                            width: `${percentage}%`,
+                            backgroundColor: segment.color,
                           }}
                         />
                       </div>
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
 
-                <p className="mt-6 border-t border-slate-800 pt-4 text-xs leading-5 text-slate-500">
-                  More analytics will be added as the attendance and academic
-                  reporting screens are integrated.
+              </div>
+            </div>
+          </div>
+
+          {/* Academic Overview */}
+          <div className="rounded-2xl border border-slate-800 bg-[#101A2B] p-6 sm:p-8 xl:col-span-2">
+
+            <div className="mb-7 flex items-center justify-between">
+              <div>
+                <h2 className="font-semibold">
+                  Academic Structure
+                </h2>
+
+                <p className="mt-1 text-xs text-slate-500">
+                  Institution academic records
                 </p>
               </div>
-            </section>
 
-            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-5 text-xs text-slate-600">
-              <span>College ERP · Administration Portal</span>
-              <span>Midnight Campus Theme</span>
-            </footer>
-           </div>
-  </DashboardLayout>
-);
+              <Layers3 size={21} className="text-violet-300" />
+            </div>
+
+            <div className="space-y-5">
+
+              {academicStats.map((stat) => {
+                const Icon = stat.icon;
+
+                return (
+                  <div
+                    key={stat.label}
+                    className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0B1423] p-5 transition hover:border-slate-700"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={`rounded-xl p-3 ${stat.bg}`}>
+                        <Icon size={21} className={stat.color} />
+                      </div>
+
+                      <div>
+                        <p className="text-sm text-slate-400">
+                          {stat.label}
+                        </p>
+
+                        <p className="mt-1 text-xs text-slate-600">
+                          Registered records
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="text-2xl font-bold text-white">
+                      {isLoading
+                        ? "—"
+                        : stat.value.toLocaleString()}
+                    </p>
+                  </div>
+                );
+              })}
+
+            </div>
+
+            <div className="mt-6 rounded-xl border border-violet-400/10 bg-violet-400/[0.04] p-4">
+              <div className="flex items-center gap-2">
+                <Activity size={17} className="text-violet-300" />
+                <span className="text-sm font-medium text-slate-300">
+                  Academic Overview
+                </span>
+              </div>
+
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                Academic structure is based on the currently registered
+                departments and subjects.
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+        {/* Active Users Analytics */}
+        <section className="rounded-2xl border border-slate-800 bg-[#101A2B] p-6 sm:p-8">
+
+          <div className="mb-7 flex items-center justify-between">
+            <div>
+              <h2 className="font-semibold">
+                Account Activity Overview
+              </h2>
+
+              <p className="mt-1 text-xs text-slate-500">
+                Active accounts compared with total registered accounts
+              </p>
+            </div>
+
+            <TrendingUp size={21} className="text-cyan-300" />
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-2">
+
+            {[
+              {
+                label: "Students",
+                active: activeStudents,
+                total: totalStudents,
+                icon: GraduationCap,
+                color: "bg-cyan-400",
+                text: "text-cyan-300",
+              },
+              {
+                label: "Faculty",
+                active: activeFaculty,
+                total: totalFaculty,
+                icon: Users,
+                color: "bg-blue-400",
+                text: "text-blue-300",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              const percentage = activePercentage(
+                item.active,
+                item.total
+              );
+
+              return (
+                <div key={item.label}>
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="rounded-xl bg-slate-800 p-3">
+                        <Icon size={20} className={item.text} />
+                      </div>
+
+                      <div>
+                        <p className="text-sm font-medium text-slate-200">
+                          {item.label}
+                        </p>
+
+                        <p className="text-xs text-slate-500">
+                          Account status
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className={`text-xl font-bold ${item.text}`}>
+                      {isLoading ? "—" : `${percentage}%`}
+                    </span>
+                  </div>
+
+                  <div className="mb-2 flex justify-between text-xs">
+                    <span className="text-slate-400">
+                      Active: {isLoading ? "—" : item.active.toLocaleString()}
+                    </span>
+
+                    <span className="text-slate-500">
+                      Total: {isLoading ? "—" : item.total.toLocaleString()}
+                    </span>
+                  </div>
+
+                  <div className="h-3 overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className={`h-full rounded-full transition-all duration-700 ${item.color}`}
+                      style={{
+                        width: `${isLoading ? 0 : percentage}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-5 text-xs text-slate-600">
+          <span>College ERP · Administration Portal</span>
+          
+        </footer>
+
+      </div>
+    </DashboardLayout>
+  );
 }

@@ -222,3 +222,30 @@ export const getStudentMarks = async (
     return handleError(res, error);
   }
 };
+
+// ADMIN: GET APPROVED MARKS FOR A STUDENT
+export const getAdminStudentMarks = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const studentId = parseId(req.params.studentId);
+
+    if (!Number.isInteger(studentId) || studentId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid student ID.",
+      });
+    }
+
+    const result = await getStudentMarksService(studentId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Student results fetched successfully.",
+      data: result,
+    });
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
