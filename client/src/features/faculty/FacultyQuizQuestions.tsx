@@ -144,17 +144,6 @@ interface ApiErrorResponse {
   message?: string;
 }
 
-interface Lesson {
-  id: number;
-}
-
-interface Module {
-  id: number;
-  title: string;
-  sequenceNumber: number;
-  lessons: Lesson[];
-}
-
 interface Course {
   id: number;
   title: string;
@@ -216,18 +205,6 @@ export default function FacultyQuizQuestions() {
 
 
 
-  const { data: modulesData, isLoading: modulesLoading } = useQuery<
-    ApiResponse<Module[]>
-  >({
-    queryKey: ["faculty", "course-modules", courseId],
-    enabled: Boolean(courseId),
-    queryFn: async () => {
-      const response = await api.get<ApiResponse<Module[]>>(
-        `/courses/${courseId}/modules`,
-      );
-      return response.data;
-    },
-  });
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -535,8 +512,7 @@ export default function FacultyQuizQuestions() {
   // LOADING / ERROR
   // ------------------------------------------------
 
-  const isLoading =
-    coursesLoading || modulesLoading || quizLoading || questionsLoading;
+const isLoading = coursesLoading || quizLoading || questionsLoading;
 
   const isSaving = createMutation.isPending || updateMutation.isPending;
 

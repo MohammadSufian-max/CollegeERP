@@ -91,8 +91,6 @@ interface CourseProgress {
   }[];
 }
 
-type LearningNavItem = DashboardNavItem;
-
 // --------------------------------------------------
 // NAVIGATION
 // --------------------------------------------------
