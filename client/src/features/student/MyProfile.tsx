@@ -9,6 +9,8 @@ import {
   UserRound,
   CalendarDays,
   ClipboardCheck,
+  ClipboardList,
+  BookMarked,
   GraduationCap,
   FileText,
   Mail,
@@ -47,6 +49,16 @@ const navigation: DashboardNavItem[] = [
     icon: FileText,
     path: "/student/marks",
   },
+  {
+  label: "My Courses",
+  icon: BookMarked,
+  path: "/student/my-courses",
+},
+  {
+  label: "My Quizzes",
+  icon: ClipboardList,
+  path: "/student/quizzes",
+},
 ];
 
 const ProfileField = ({

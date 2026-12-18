@@ -15,6 +15,15 @@ import { Permission } from '../entities/Permission'
 import { RolePermission } from '../entities/RolePermission'
 import { StudyMaterial } from '../entities/StudyMaterial'
 import { UserRoleAssignment } from '../entities/UserRoleAssignment'
+import { Course } from '../entities/Course'
+import { CourseModule } from '../entities/CourseModule'
+import { Lesson } from '../entities/Lesson'
+import { Enrollment } from '../entities/Enrollment'
+import { LessonProgress } from '../entities/LessonProgress'
+import { Quiz } from '../entities/Quiz'
+import { Question } from '../entities/Question'
+import { QuizAttempt } from '../entities/QuizAttempt'
+import { QuizAnswer } from '../entities/QuizAnswer'
 
 dotenv.config()
 
@@ -48,12 +57,21 @@ entities: [
   FacultySubject,
   Timetable,
   Attendance,
+  Quiz,
+Question,
+QuizAttempt,
+QuizAnswer,
   Marks,
   Role,
   Permission,
   RolePermission,
   UserRoleAssignment,
   StudyMaterial,
+  Course,
+  CourseModule,
+  Lesson,
+  Enrollment,
+LessonProgress,
 ],
 
   synchronize: false,

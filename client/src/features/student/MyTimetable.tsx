@@ -12,12 +12,13 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
-
+  ClipboardList,
   BookOpen,
   Clock3,
   CalendarCheck,
   MapPin,
   RefreshCw,
+  BookMarked,
 } from "lucide-react";
 
 import {
@@ -76,22 +77,43 @@ const handleLogout = () => {
   { label: "My Timetable", path: "/student/timetable", icon: CalendarDays },
   { label: "My Attendance", path: "/student/attendance", icon: ClipboardCheck },
   { label: "Marks & Results", path: "/student/marks", icon: FileText },
+  {
+  label: "My Courses",
+  icon: BookMarked,
+  path: "/student/my-courses",
+},
+  {
+  label: "My Quizzes",
+  icon: ClipboardList,
+  path: "/student/quizzes",
+},
 ];
 
   const today = getToday();
   const [selectedDay, setSelectedDay] = useState(today || "MONDAY");
 
   const timetables = (data?.timetables ?? []).filter(
-    (item) => item.isActive
-  );
+  (item) => item.isActive === true
+);
 
-  const selectedClasses = timetables
-    .filter((item) => item.dayOfWeek === selectedDay)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+const selectedClasses = timetables
+  .filter(
+    (item) =>
+      String(item.dayOfWeek).trim().toUpperCase() ===
+      selectedDay.trim().toUpperCase()
+  )
+  .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
-  const todayClasses = timetables.filter(
-    (item) => item.dayOfWeek === today
-  );
+  console.log("Timetable API data:", data);
+console.log("Selected day:", selectedDay);
+console.log("Total records:", data?.timetables?.length);
+console.log("Selected classes:", selectedClasses);
+
+const todayClasses = timetables.filter(
+  (item) =>
+    String(item.dayOfWeek).trim().toUpperCase() ===
+    today.trim().toUpperCase()
+);
 
 return (
   <div className="min-h-screen bg-[#080E1B] text-slate-100">

@@ -12,8 +12,9 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
-  
+  ClipboardList,
   BookOpen,
+  BookMarked,
   Award,
   TrendingUp,
   RefreshCw,
@@ -29,6 +30,17 @@ const navigation: DashboardNavItem[] = [
   { label: "My Timetable", path: "/student/timetable", icon: CalendarDays },
   { label: "My Attendance", path: "/student/attendance", icon: ClipboardCheck },
   { label: "Marks & Results", path: "/student/marks", icon: FileText },
+  {
+  label: "My Courses",
+  icon: BookMarked,
+  path: "/student/my-courses",
+},
+  {
+  label: "My Quizzes",
+  icon: ClipboardList,
+  path: "/student/quizzes",
+},
+
 ];
 
 const formatDate = (date: string | null) => {

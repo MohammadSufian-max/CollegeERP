@@ -7,11 +7,11 @@ import {
 } from "@tanstack/react-query";
 
 import {
-   LayoutDashboard, Users, UserRound, Building2,
+   LayoutDashboard, Users, UsersRound, Building2,
   BookOpen, CalendarDays, ClipboardCheck, FileText, ShieldCheck,
    Search,  Plus, RefreshCw, X,
   Eye, Pencil, UserCheck, UserX, Loader2, Filter,
-  ChevronLeft, ChevronRight, Layers, Trash2,
+  ChevronLeft, ChevronRight, Layers, Trash2,GraduationCap,
 } from "lucide-react";
 
 import api from "@/api/axios";
@@ -361,21 +361,24 @@ export default function DepartmentsPage() {
   const isSaving =
     createMutation.isPending || updateMutation.isPending;
 
-  const navItems: DashboardNavItem[] = [
-    { label: "Overview", path: "/admin", icon: LayoutDashboard },
-    { label: "Students", path: "/admin/students", icon: Users },
-    { label: "Faculty", path: "/admin/faculty", icon: UserRound },
-    { label: "Departments", path: "/admin/departments", icon: Building2 },
-    { label: "Subjects", path: "/admin/subjects", icon: BookOpen },
-    { label: "Timetable", path: "/admin/timetable", icon: CalendarDays },
-    { label: "Attendance", path: "/admin/attendance", icon: ClipboardCheck },
-    { label: "Marks & Results", path: "/admin/marks", icon: FileText },
-      {
-  label: "Access Control",
-  icon: ShieldCheck,
-  path: "/admin/access-control",
+const navigation: DashboardNavItem[] = [
+  { label: "Overview", path: "/admin", icon: LayoutDashboard },
+  { label: "Students", path: "/admin/students", icon: Users },
+  { label: "Faculty", path: "/admin/faculty", icon: GraduationCap },
+  { label: "Departments", path: "/admin/departments", icon: Building2 },
+  { label: "Subjects", path: "/admin/subjects", icon: BookOpen },
+  { label: "Courses", path: "/admin/courses", icon: BookOpen },
+  {
+  label: "Enrolled Students",
+  path: "/admin/enrolled-students",
+  icon: UsersRound,
 },
-  ];
+  { label: "Timetable", path: "/admin/timetable", icon: CalendarDays },
+  { label: "Attendance", path: "/admin/attendance", icon: ClipboardCheck },
+  { label: "Marks & Results", path: "/admin/marks", icon: FileText },
+  { label: "Access Control", path: "/admin/access-control", icon: ShieldCheck },
+  
+];
 
   return (
     <div className="min-h-screen bg-[#080E1B] text-slate-100">
@@ -384,7 +387,7 @@ export default function DepartmentsPage() {
         {/* SIDEBAR */}
 <DashboardSidebar
   portalLabel="Administration"
-  navigation={navItems}
+  navigation={navigation}
   mobileOpen={mobileOpen}
   onCloseMobile={() => setMobileOpen(false)}
   onLogout={logout}

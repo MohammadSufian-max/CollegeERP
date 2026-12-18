@@ -20,14 +20,11 @@ FileText,
   ChevronRight,
   GraduationCap,
   Building2,
-  
-  UserRound,
   BookOpen,
   ClipboardCheck,
-  
   LayoutDashboard,
-  
-  
+  Users,
+  UsersRound,
   Clock,
   MapPin,
   AlertCircle,
@@ -115,20 +112,24 @@ const initialForm: TimetableForm = {
   endTime: "10:00",
   roomNumber: "",
 };
-const navItems: DashboardNavItem[] = [
+
+const navigation: DashboardNavItem[] = [
   { label: "Overview", path: "/admin", icon: LayoutDashboard },
-  { label: "Students", path: "/admin/students", icon: GraduationCap },
-  { label: "Faculty", path: "/admin/faculty", icon: UserRound },
+  { label: "Students", path: "/admin/students", icon: Users },
+  { label: "Faculty", path: "/admin/faculty", icon: GraduationCap },
   { label: "Departments", path: "/admin/departments", icon: Building2 },
   { label: "Subjects", path: "/admin/subjects", icon: BookOpen },
+  { label: "Courses", path: "/admin/courses", icon: BookOpen },
+  {
+  label: "Enrolled Students",
+  path: "/admin/enrolled-students",
+  icon: UsersRound,
+},
   { label: "Timetable", path: "/admin/timetable", icon: CalendarDays },
   { label: "Attendance", path: "/admin/attendance", icon: ClipboardCheck },
   { label: "Marks & Results", path: "/admin/marks", icon: FileText },
-  {
-    label: "Access Control",
-    icon: ShieldCheck,
-    path: "/admin/access-control",
-  },
+  { label: "Access Control", path: "/admin/access-control", icon: ShieldCheck },
+  
 ];
 
 function getErrorMessage(error: unknown, fallback: string) {
@@ -605,7 +606,7 @@ return (
       {/* Sidebar */}
      <DashboardSidebar
   portalLabel="Administration"
-  navigation={navItems}
+  navigation={navigation}
   mobileOpen={mobileOpen}
   onCloseMobile={() => setMobileOpen(false)}
   onLogout={handleLogout}

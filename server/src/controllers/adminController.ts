@@ -4,7 +4,15 @@ import { Request, Response } from 'express';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { AttendanceStatus } from '../entities/Attendance';
 import { parseId } from '../utils/parseId';
-
+import { AppDataSource } from '../config/database';
+import { Course } from '../entities/Course';
+import { User, UserRole } from '../entities/User';
+import {
+  Enrollment,
+  EnrollmentStatus,
+} from '../entities/Enrollment';
+import { Lesson } from '../entities/Lesson';
+import { LessonProgress } from '../entities/LessonProgress';
 import {
   AdminServiceError,
   createUserService,
@@ -75,7 +83,12 @@ export const getAllUsers = async (
   try {
     const role = req.query.role as string | undefined;
 
-    const users = await getAllUsersService(role);
+    const courseId =
+      req.query.courseId !== undefined
+        ? Number(req.query.courseId)
+        : undefined;
+
+    const users = await getAllUsersService(role, courseId);
 
     return res.status(200).json({
       success: true,
@@ -253,5 +266,149 @@ export const updateFacultyProfile = async (
       res,
       'Failed to update faculty profile'
     );
+  }
+};
+
+
+
+// ADMIN: GET STUDENT COURSE LESSON PROGRESS
+export const getStudentCourseProgress = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const courseId = Number(req.params.courseId);
+    const studentId = Number(req.params.studentId);
+
+    if (
+      !Number.isInteger(courseId) ||
+      courseId <= 0 ||
+      !Number.isInteger(studentId) ||
+      studentId <= 0
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid course ID or student ID',
+      });
+    }
+
+    const courseRepo = AppDataSource.getRepository(Course);
+    const userRepo = AppDataSource.getRepository(User);
+    const enrollmentRepo = AppDataSource.getRepository(Enrollment);
+    const lessonRepo = AppDataSource.getRepository(Lesson);
+    const progressRepo = AppDataSource.getRepository(LessonProgress);
+
+    const [course, student] = await Promise.all([
+      courseRepo.findOne({
+        where: { id: courseId },
+      }),
+      userRepo.findOne({
+        where: {
+          id: studentId,
+          role: UserRole.STUDENT,
+        },
+        relations: {
+          department: true,
+        },
+      }),
+    ]);
+
+    if (!course) {
+      return res.status(404).json({
+        success: false,
+        message: 'Course not found',
+      });
+    }
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: 'Student not found',
+      });
+    }
+
+    const enrollments = await enrollmentRepo.find({
+      where: {
+        studentId,
+        courseId,
+      },
+    });
+
+    const enrollment = enrollments.find(
+      (item) =>
+        item.status === EnrollmentStatus.ACTIVE ||
+        item.status === EnrollmentStatus.COMPLETED
+    );
+
+    if (!enrollment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Student is not enrolled in this course',
+      });
+    }
+
+    const lessons = await lessonRepo.find({
+      where: { courseId },
+      order: {
+        sequenceNumber: 'ASC',
+      },
+    });
+
+    const progressRecords = await progressRepo.find({
+      where: {
+        studentId,
+        courseId,
+        isCompleted: true,
+      },
+    });
+
+    const completedIds = new Set(
+      progressRecords.map((item) => item.lessonId)
+    );
+
+    const totalLessons = lessons.length;
+    const completedLessons = lessons.filter(
+      (lesson) => completedIds.has(lesson.id)
+    ).length;
+
+    const pendingLessons = totalLessons - completedLessons;
+
+    const progressPercentage =
+      totalLessons > 0
+        ? Math.round((completedLessons / totalLessons) * 100)
+        : 0;
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        courseId,
+        student: {
+          id: student.id,
+          fullName: student.fullName,
+          email: student.email,
+        },
+        course: {
+          id: course.id,
+          title: course.title,
+          courseCode: course.courseCode,
+        },
+        totalLessons,
+        completedLessons,
+        pendingLessons,
+        progressPercentage,
+        lessons: lessons.map((lesson) => ({
+          id: lesson.id,
+          title: lesson.title,
+          isCompleted: completedIds.has(lesson.id),
+        })),
+      },
+    });
+  } catch (error) {
+    console.error('Admin student course progress error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch student course progress',
+    });
   }
 };

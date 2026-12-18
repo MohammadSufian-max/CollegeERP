@@ -108,31 +108,32 @@ export const createSubjectService = async (data: any) => {
   }
 }
 
+
 // GET ALL SUBJECTS
 export const getAllSubjectsService = async (
   departmentId: unknown,
   semester: unknown
 ) => {
   const where: {
-    departmentId?: number
-    semester?: number
-  } = {}
+  departmentId?: number;
+  semester?: number;
+} = {};
 
   if (departmentId !== undefined) {
-    const id = Number(departmentId)
+    const id = Number(departmentId);
 
     if (!Number.isInteger(id) || id <= 0) {
       throw new SubjectServiceError(
-        'Invalid department ID',
+        "Invalid department ID",
         400
-      )
+      );
     }
 
-    where.departmentId = id
+    where.departmentId = id;
   }
 
   if (semester !== undefined) {
-    const value = Number(semester)
+    const value = Number(semester);
 
     if (
       !Number.isInteger(value) ||
@@ -140,19 +141,19 @@ export const getAllSubjectsService = async (
       value > 8
     ) {
       throw new SubjectServiceError(
-        'Invalid semester',
+        "Invalid semester",
         400
-      )
+      );
     }
 
-    where.semester = value
+    where.semester = value;
   }
 
   const subjects = await subjectRepo().find({
     where,
     relations: { department: true },
-    order: { createdAt: 'DESC' },
-  })
+    order: { createdAt: "DESC" },
+  });
 
   return subjects.map((subject) => ({
     id: subject.id,
@@ -164,8 +165,9 @@ export const getAllSubjectsService = async (
     departmentName: subject.department.name,
     isActive: subject.isActive,
     createdAt: subject.createdAt,
-  }))
-}
+  }));
+};
+
 
 // GET SUBJECT BY ID
 export const getSubjectByIdService = async (
@@ -373,29 +375,38 @@ export const updateSubjectStatusService = async (
   }
 }
 
-// DELETE SUBJECT
+// DELETE / DEACTIVATE SUBJECT
 export const deleteSubjectService = async (
   rawId: string | string[]
 ) => {
-  const id = parseId(rawId)
+  const id = parseId(rawId);
 
   if (!Number.isInteger(id) || id <= 0) {
     throw new SubjectServiceError(
-      'Invalid subject ID',
+      "Invalid subject ID",
       400
-    )
+    );
   }
 
   const subject = await subjectRepo().findOne({
     where: { id },
-  })
+  });
 
   if (!subject) {
     throw new SubjectServiceError(
-      'Subject not found',
+      "Subject not found",
       404
-    )
+    );
   }
 
-  await subjectRepo().remove(subject)
-}
+  if (!subject.isActive) {
+    throw new SubjectServiceError(
+      "Subject is already inactive",
+      400
+    );
+  }
+
+  subject.isActive = false;
+
+  await subjectRepo().save(subject);
+};

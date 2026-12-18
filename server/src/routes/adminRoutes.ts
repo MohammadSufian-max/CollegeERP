@@ -5,11 +5,12 @@ import {
   getAllUsers,
   getUserById,
   updateUserStatus,
-   correctHistoricalAttendance,
-    updateStudentProfile,
-    updateFacultyProfile
-    
-} from '../controllers/adminController'
+  correctHistoricalAttendance,
+  updateStudentProfile,
+  updateFacultyProfile,
+  getStudentCourseProgress,
+} from '../controllers/adminController';
+
 
 import {
   assignSubjectToFaculty,
@@ -77,5 +78,10 @@ router.delete(
   '/faculty-subjects/:id',
   removeFacultySubjectAssignment
 )
+
+router.get(
+  '/courses/:courseId/students/:studentId/progress',
+  getStudentCourseProgress
+);
 
 export default router

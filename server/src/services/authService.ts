@@ -110,3 +110,42 @@ export const getCurrentUserService = async (userId: number) => {
 
   return user;
 };
+
+// CHANGE PASSWORD SERVICE
+export const changePasswordService = async (
+  userId: number,
+  currentPassword: string,
+  newPassword: string
+) => {
+  const user = await userRepository().findOne({
+    where: { id: userId },
+  });
+
+  if (!user || !user.isActive) {
+    throw new AuthServiceError("User not found or inactive", 404);
+  }
+
+  const isPasswordValid = await bcrypt.compare(
+    currentPassword,
+    user.password
+  );
+
+  if (!isPasswordValid) {
+    throw new AuthServiceError("Current password is incorrect", 400);
+  }
+
+  if (currentPassword === newPassword) {
+    throw new AuthServiceError(
+      "New password must be different from current password",
+      400
+    );
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+  user.password = hashedPassword;
+
+  await userRepository().save(user);
+
+  return true;
+};

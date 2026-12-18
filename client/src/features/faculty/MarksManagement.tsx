@@ -166,20 +166,22 @@ const assessmentOptions: {
 ];
 
 const navigation: DashboardNavItem[] = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/faculty" },
-  { label: "My Profile", icon: UserRound, path: "/faculty/profile" },
-  { label: "My Timetable", icon: CalendarDays, path: "/faculty/timetable" },
-  { label: "My Subjects", icon: BookOpen, path: "/faculty/subjects" },
+  { label: "Overview", path: "/faculty", icon: LayoutDashboard },
+  { label: "My Profile", path: "/faculty/profile", icon: UserRound },
+  { label: "My Timetable", path: "/faculty/timetable", icon: CalendarDays },
+  { label: "My Subjects", path: "/faculty/subjects", icon: BookOpen },
+ 
   {
     label: "Student Attendance",
-    icon: ClipboardCheck,
     path: "/faculty/attendance",
+    icon: ClipboardCheck,
   },
-  {
-    label: "Marks Management",
-    icon: FileText,
-    path: "/faculty/marks",
-  },
+  { label: "Marks Management", path: "/faculty/marks", icon: FileText },
+   {
+  label: "My Courses",
+  path: "/faculty/courses",
+  icon: BookOpen,
+},
 ];
 
 const getErrorMessage = (error: unknown, fallback: string) => {

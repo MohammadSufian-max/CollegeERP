@@ -12,7 +12,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
-
+BookMarked,
   Clock3,
   MapPin,
   BookOpen,
@@ -22,6 +22,7 @@ import {
   Percent,
 } from "lucide-react";
 
+import { ClipboardList } from "lucide-react";
 import {
   useStudentAttendance,
   type StudentAttendanceItem,
@@ -35,6 +36,16 @@ const navigation: DashboardNavItem[] = [
   { label: "My Timetable", path: "/student/timetable", icon: CalendarDays },
   { label: "My Attendance", path: "/student/attendance", icon: ClipboardCheck },
   { label: "Marks & Results", path: "/student/marks", icon: FileText },
+  {
+  label: "My Courses",
+  icon: BookMarked,
+  path: "/student/my-courses",
+},
+  {
+  label: "My Quizzes",
+  icon: ClipboardList,
+  path: "/student/quizzes",
+},
 ];
 
 const formatDate = (date: string) =>

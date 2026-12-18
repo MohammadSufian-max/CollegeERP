@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
 import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 
+
 import {
   GraduationCap,
   Users,
@@ -17,6 +18,7 @@ import {
   ClipboardCheck,
   FileText,
   Activity,
+  UsersRound,
   TrendingUp,
 } from "lucide-react";
 
@@ -29,10 +31,17 @@ const navigation: DashboardNavItem[] = [
   { label: "Faculty", path: "/admin/faculty", icon: GraduationCap },
   { label: "Departments", path: "/admin/departments", icon: Building2 },
   { label: "Subjects", path: "/admin/subjects", icon: BookOpen },
+  { label: "Courses", path: "/admin/courses", icon: BookOpen },
+  {
+  label: "Enrolled Students",
+  path: "/admin/enrolled-students",
+  icon: UsersRound,
+},
   { label: "Timetable", path: "/admin/timetable", icon: CalendarDays },
   { label: "Attendance", path: "/admin/attendance", icon: ClipboardCheck },
   { label: "Marks & Results", path: "/admin/marks", icon: FileText },
   { label: "Access Control", path: "/admin/access-control", icon: ShieldCheck },
+  
 ];
 
 export default function AdminDashboard() {

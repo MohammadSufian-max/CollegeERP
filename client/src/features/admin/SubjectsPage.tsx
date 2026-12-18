@@ -25,13 +25,13 @@ import {
   AlertCircle,
   Loader2,
   Building2,
-  
+  FileText,
   LayoutDashboard,
   Users,
-  UserRound,
+  UsersRound,
   CalendarDays,
   ClipboardCheck,
-  Award,
+  GraduationCap
   
 } from "lucide-react";
 
@@ -76,21 +76,23 @@ const initialForm: SubjectForm = {
   semester: 1,
   departmentId: 0,
 };
-
-const navItems: DashboardNavItem[] = [
-  { label: "Dashboard", path: "/admin", icon: LayoutDashboard },
+const navigation: DashboardNavItem[] = [
+  { label: "Overview", path: "/admin", icon: LayoutDashboard },
   { label: "Students", path: "/admin/students", icon: Users },
-  { label: "Faculty", path: "/admin/faculty", icon: UserRound },
+  { label: "Faculty", path: "/admin/faculty", icon: GraduationCap },
   { label: "Departments", path: "/admin/departments", icon: Building2 },
   { label: "Subjects", path: "/admin/subjects", icon: BookOpen },
+  { label: "Courses", path: "/admin/courses", icon: BookOpen },
+  {
+  label: "Enrolled Students",
+  path: "/admin/enrolled-students",
+  icon: UsersRound,
+},
   { label: "Timetable", path: "/admin/timetable", icon: CalendarDays },
   { label: "Attendance", path: "/admin/attendance", icon: ClipboardCheck },
-  { label: "Marks", path: "/admin/marks", icon: Award },
-  {
-    label: "Access Control",
-    icon: ShieldCheck,
-    path: "/admin/access-control",
-  },
+  { label: "Marks & Results", path: "/admin/marks", icon: FileText },
+  { label: "Access Control", path: "/admin/access-control", icon: ShieldCheck },
+  
 ];
 
 function getErrorMessage(error: unknown, fallback: string) {
@@ -439,7 +441,7 @@ const [mobileOpen, setMobileOpen] = useState(false);
       {/* Sidebar */}
       <DashboardSidebar
   portalLabel="Administration"
-  navigation={navItems}
+  navigation={navigation}
   mobileOpen={mobileOpen}
   onCloseMobile={() => setMobileOpen(false)}
   onLogout={logout}

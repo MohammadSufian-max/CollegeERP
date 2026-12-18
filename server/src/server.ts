@@ -18,6 +18,13 @@ import marksRoutes from './routes/marksRoutes'
 import { syncAdmin } from './utils/syncAdmin'
 import { seedRBACPermissions } from './scripts/seedRBACPermissions'
 import rbacRoutes from './routes/rbacRoutes'
+import courseRoutes from './routes/courseRoutes'
+import courseModuleRoutes from './routes/courseModuleRoutes'
+import lessonRoutes from './routes/lessonRoutes'
+import enrollmentRoutes from './routes/enrollmentRoutes'
+import quizRoutes from './routes/quizRoutes'
+import questionRoutes from './routes/questionRoutes'
+import studentQuizRoutes from './routes/studentQuizRoutes'
 
 dotenv.config()
 
@@ -38,6 +45,7 @@ app.use(
 
 app.use(express.json())
 
+
 app.use('/api/auth', authRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/departments', departmentRoutes)
@@ -49,6 +57,15 @@ app.use('/api/student', studentRoutes)
 app.use('/api/attendance', attendanceRoutes)
 app.use('/api/admin/marks', marksRoutes)
 app.use('/api/rbac', rbacRoutes)
+
+app.use('/api/courses', courseRoutes)
+app.use('/api', courseModuleRoutes)
+app.use('/api', lessonRoutes)
+app.use('/api/student/learning', enrollmentRoutes)
+app.use('/api', quizRoutes)
+app.use('/api', questionRoutes)
+app.use('/api/student', studentQuizRoutes)
+
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({

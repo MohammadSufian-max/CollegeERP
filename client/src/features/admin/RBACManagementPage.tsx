@@ -7,7 +7,7 @@ import type { DashboardNavItem } from "@/components/layouts/DashboardSidebar";
 import {
   ArrowLeft, ShieldCheck, KeyRound, Users, Plus, Search,
   Trash2, AlertCircle, GraduationCap, LayoutDashboard,
-  UserRound, Building2, BookOpen, CalendarDays, ClipboardCheck, FileText,
+  UsersRound, Building2, BookOpen, CalendarDays, ClipboardCheck, FileText,
   
 } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
@@ -47,16 +47,23 @@ type RBACUser = {
   }[];
 };
 
-const navItems: DashboardNavItem[] = [
-  { label: "Overview", icon: LayoutDashboard, path: "/admin" },
-  { label: "Students", icon: GraduationCap, path: "/admin/students" },
-  { label: "Faculty", icon: UserRound, path: "/admin/faculty" },
-  { label: "Departments", icon: Building2, path: "/admin/departments" },
-  { label: "Subjects", icon: BookOpen, path: "/admin/subjects" },
-  { label: "Timetable", icon: CalendarDays, path: "/admin/timetable" },
-  { label: "Attendance", icon: ClipboardCheck, path: "/admin/attendance" },
-  { label: "Marks & Results", icon: FileText, path: "/admin/marks" },
+const navigation: DashboardNavItem[] = [
+  { label: "Overview", path: "/admin", icon: LayoutDashboard },
+  { label: "Students", path: "/admin/students", icon: Users },
+  { label: "Faculty", path: "/admin/faculty", icon: GraduationCap },
+  { label: "Departments", path: "/admin/departments", icon: Building2 },
+  { label: "Subjects", path: "/admin/subjects", icon: BookOpen },
+  { label: "Courses", path: "/admin/courses", icon: BookOpen },
+  {
+  label: "Enrolled Students",
+  path: "/admin/enrolled-students",
+  icon: UsersRound,
+},
+  { label: "Timetable", path: "/admin/timetable", icon: CalendarDays },
+  { label: "Attendance", path: "/admin/attendance", icon: ClipboardCheck },
+  { label: "Marks & Results", path: "/admin/marks", icon: FileText },
   { label: "Access Control", path: "/admin/access-control", icon: ShieldCheck },
+  
 ];
 
 const panel = "rounded-2xl border border-slate-800 bg-[#101A2B]";
@@ -154,7 +161,7 @@ const usersQuery = useQuery<RBACUser[]>({
       <div className="flex min-h-screen">
 <DashboardSidebar
   portalLabel="Administration"
-  navigation={navItems}
+  navigation={navigation}
   mobileOpen={mobileOpen}
   onCloseMobile={() => setMobileOpen(false)}
   onLogout={logout}

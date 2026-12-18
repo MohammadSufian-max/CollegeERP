@@ -32,17 +32,24 @@ export const authenticate = (
       throw new Error('JWT_SECRET is not configured')
     }
 
-    const decoded = jwt.verify(token, secret) as {
-      id: number
-      role: UserRole
-    }
+const decoded = jwt.verify(token, secret) as {
+  id: number
+  role: UserRole
+}
 
-    req.user = {
-      id: decoded.id,
-      role: decoded.role,
-    }
+// Temporary debugging
+console.log('JWT DECODED:', {
+  id: decoded.id,
+  role: decoded.role,
+})
 
-    next()
+req.user = {
+  id: decoded.id,
+  role: decoded.role,
+}
+
+next()
+
   } catch {
     return res.status(401).json({
       success: false,
@@ -53,6 +60,14 @@ export const authenticate = (
 
 export const authorize = (...roles: UserRole[]) => {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
+
+    console.log('AUTHORIZATION CHECK:', {
+  method: req.method,
+  path: req.originalUrl,
+  user: req.user,
+  allowedRoles: roles,
+})
+
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,

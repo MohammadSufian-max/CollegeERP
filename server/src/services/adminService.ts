@@ -2,6 +2,9 @@ import bcrypt from 'bcrypt';
 import { AppDataSource } from '../config/database';
 import { User, UserRole } from '../entities/User';
 import { Department } from '../entities/Department';
+import { Enrollment } from '../entities/Enrollment';
+import { Lesson } from '../entities/Lesson';
+import { LessonProgress } from '../entities/LessonProgress';
 
 export class AdminServiceError extends Error {
   constructor(
@@ -17,6 +20,15 @@ const userRepository = () => AppDataSource.getRepository(User);
 
 const departmentRepository = () =>
   AppDataSource.getRepository(Department);
+
+const enrollmentRepository = () =>
+  AppDataSource.getRepository(Enrollment);
+
+const lessonRepository = () =>
+  AppDataSource.getRepository(Lesson);
+
+const lessonProgressRepository = () =>
+  AppDataSource.getRepository(LessonProgress);
 
 // CREATE FACULTY OR STUDENT
 export const createUserService = async (data: {
@@ -154,8 +166,10 @@ export const createUserService = async (data: {
 
 // GET ALL USERS
 
-// GET ALL USERS
-export const getAllUsersService = async (role?: string) => {
+export const getAllUsersService = async (
+  role?: string,
+  courseId?: number
+) => {
   if (
     role &&
     !Object.values(UserRole).includes(role as UserRole)
@@ -163,6 +177,127 @@ export const getAllUsersService = async (role?: string) => {
     throw new AdminServiceError('Invalid user role');
   }
 
+  // COURSE-WISE ENROLLED STUDENTS
+  if (courseId !== undefined) {
+    if (!Number.isInteger(courseId) || courseId <= 0) {
+      throw new AdminServiceError('Invalid course ID');
+    }
+
+    if (role && role !== UserRole.STUDENT) {
+      throw new AdminServiceError(
+        'Course-wise filtering is only available for students'
+      );
+    }
+
+    const enrollments = await enrollmentRepository().find({
+      where: { courseId },
+      relations: {
+        student: {
+          department: true,
+          roleAssignments: {
+            role: true,
+          },
+        },
+      },
+      order: {
+        enrolledAt: 'DESC',
+      },
+    });
+
+    const lessons = await lessonRepository().find({
+      where: { courseId },
+      order: {
+        sequenceNumber: 'ASC',
+      },
+    });
+
+    const users = await Promise.all(
+      enrollments.map(async (enrollment) => {
+        const student = enrollment.student;
+
+        const completedProgress =
+          await lessonProgressRepository().find({
+            where: {
+              studentId: student.id,
+              courseId,
+              isCompleted: true,
+            },
+          });
+
+        const completedLessonIds = new Set(
+          completedProgress.map((progress) => progress.lessonId)
+        );
+
+        const totalLessons = lessons.length;
+        const completedLessons = completedLessonIds.size;
+        const pendingLessons = Math.max(
+          totalLessons - completedLessons,
+          0
+        );
+
+        const progressPercentage =
+          totalLessons > 0
+            ? Math.round(
+                (completedLessons / totalLessons) * 100
+              )
+            : 0;
+
+        return {
+          id: student.id,
+          fullName: student.fullName,
+          email: student.email,
+          role: student.role,
+          departmentId: student.departmentId,
+          departmentName: student.department?.name ?? null,
+          semester: student.semester,
+          isActive: student.isActive,
+          createdAt: student.createdAt,
+
+          roleAssignments: (student.roleAssignments ?? []).map(
+            (assignment) => ({
+              id: assignment.id,
+              role: {
+                id: assignment.role.id,
+                name: assignment.role.name,
+                description: assignment.role.description,
+                isSystem: assignment.role.isSystem,
+                isActive: assignment.role.isActive,
+              },
+            })
+          ),
+
+          enrollment: {
+            id: enrollment.id,
+            status: enrollment.status,
+            enrolledAt: enrollment.enrolledAt,
+          },
+
+          totalLessons,
+          completedLessons,
+          pendingLessons,
+          progressPercentage,
+
+          lessons: lessons.map((lesson) => {
+            const progress = completedProgress.find(
+              (item) => item.lessonId === lesson.id
+            );
+
+            return {
+              id: lesson.id,
+              title: lesson.title,
+              sequenceNumber: lesson.sequenceNumber,
+              isCompleted: completedLessonIds.has(lesson.id),
+              completedAt: progress?.completedAt ?? null,
+            };
+          }),
+        };
+      })
+    );
+
+    return users;
+  }
+
+  // EXISTING ALL USERS BEHAVIOUR
   const users = await userRepository().find({
     where: role ? { role: role as UserRole } : {},
     relations: {
@@ -201,7 +336,6 @@ export const getAllUsersService = async (role?: string) => {
     ),
   }));
 };
-
 
 // GET USER BY ID
 export const getUserByIdService = async (id: number) => {

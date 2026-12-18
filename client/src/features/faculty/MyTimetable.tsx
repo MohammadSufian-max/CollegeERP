@@ -77,6 +77,11 @@ const navigation: DashboardNavItem[] = [
   { label: "My Subjects", path: "/faculty/subjects", icon: BookOpen },
   { label: "Student Attendance", path: "/faculty/attendance", icon: ClipboardCheck },
   { label: "Marks Management", path: "/faculty/marks", icon: FileText },
+  {
+  label: "My Courses",
+  path: "/faculty/courses",
+  icon: BookOpen,
+},
 ];
 
 const formatDay = (day: string) =>

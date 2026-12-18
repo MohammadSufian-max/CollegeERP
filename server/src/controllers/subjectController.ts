@@ -167,32 +167,31 @@ export const updateSubjectStatus = async (
     })
   }
 }
-
 // DELETE SUBJECT
 export const deleteSubject = async (
   req: Request,
   res: Response
 ) => {
   try {
-    await deleteSubjectService(req.params.id)
+    await deleteSubjectService(req.params.id);
 
     return res.status(200).json({
       success: true,
-      message: 'Subject deleted successfully',
-    })
+      message: "Subject deactivated successfully",
+    });
   } catch (error) {
-    console.error('Delete subject error:', error)
+    console.error("Delete subject error:", error);
 
     if (error instanceof SubjectServiceError) {
       return res.status(error.statusCode).json({
         success: false,
         message: error.message,
-      })
+      });
     }
 
     return res.status(500).json({
       success: false,
-      message: 'Unable to delete subject',
-    })
+      message: "Unable to deactivate subject",
+    });
   }
-}
+};
