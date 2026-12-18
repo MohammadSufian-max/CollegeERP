@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   BookOpen,
   Users,
+  Copy,
 } from "lucide-react";
 
 import { loginUser } from "./authApi";
@@ -67,6 +68,13 @@ export default function LoginPage() {
   const onSubmit = (values: LoginFormValues) => {
     loginMutation.mutate(values);
   };
+
+  const copyDemoCredentials = async () => {
+  const credentials =
+    "Email: admin@collegeerp.com\nPassword: Admin@123456789";
+
+  await navigator.clipboard.writeText(credentials);
+};
 
   const errorMessage =
     loginMutation.error?.response?.data?.message ||
@@ -245,6 +253,51 @@ export default function LoginPage() {
                   {errorMessage}
                 </div>
               )}
+              
+              {/* DEMO ADMIN CREDENTIALS */}
+<div className="mt-6 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-4">
+  <div className="mb-3 flex items-center justify-between">
+    <div>
+      <h3 className="text-sm font-semibold text-cyan-300">
+        Demo Admin Credentials
+      </h3>
+      <p className="mt-1 text-xs text-slate-400">
+        Use these credentials to explore the admin panel.
+      </p>
+    </div>
+
+    <ShieldCheck size={20} className="text-cyan-400" />
+  </div>
+
+  <div className="space-y-2">
+    <div className="rounded-lg border border-white/5 bg-[#0B1423] px-3 py-2">
+      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+        Email
+      </p>
+      <p className="mt-1 text-sm text-slate-200">
+        admin@collegeerp.com
+      </p>
+    </div>
+
+    <div className="rounded-lg border border-white/5 bg-[#0B1423] px-3 py-2">
+      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+        Password
+      </p>
+      <p className="mt-1 break-all text-sm text-slate-200">
+        Admin@123456789
+      </p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    onClick={copyDemoCredentials}
+    className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-400/20 bg-cyan-400/10 py-2 text-xs font-medium text-cyan-300 transition hover:bg-cyan-400/15"
+  >
+    <Copy size={14} />
+    Copy Demo Credentials
+  </button>
+</div>
 
               <button
                 type="submit"
